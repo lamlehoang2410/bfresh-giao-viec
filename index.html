@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>BFresh · Giao việc</title>
+<!-- Man hinh Giao viec cua bot BFresh (Telegram Mini App). Trang tinh, khong chua du lieu:
+     so lieu va yeu cau nam sau dau # (khong gui len may chu trang), lua chon gui ve bot bang sendData. -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --navy:#14284b; --navy2:#1d3a6b; --teal:#1f8a7a; --ink:#17212b; --sub:#707a86; --line:#eef1f4;
+    --bg:#f3f5f8; --card:#fff; --safe:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg)}
+  body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",sans-serif;color:var(--ink);min-height:100vh}
+  .wrap{max-width:520px;margin:0 auto;padding:12px 12px calc(96px + var(--safe))}
+
+  /* khoi mau tren cung */
+  .hero{border-radius:18px;padding:15px 15px 13px;color:#fff;position:relative;overflow:hidden;
+    background:linear-gradient(130deg,var(--navy),var(--navy2) 55%,#1e6f73);animation:in .5s cubic-bezier(.2,.8,.2,1) both}
+  .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+  .hero:before{width:170px;height:170px;right:-55px;top:-75px;background:radial-gradient(circle,rgba(120,220,200,.5),transparent 70%);animation:drift 9s ease-in-out infinite alternate}
+  .hero:after{width:120px;height:120px;left:-40px;bottom:-70px;background:radial-gradient(circle,rgba(90,140,230,.35),transparent 70%);animation:drift 12s ease-in-out infinite alternate-reverse}
+  @keyframes drift{to{transform:translate(-30px,22px) scale(1.15)}}
+  .hero .l{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;display:flex;justify-content:space-between;gap:8px;position:relative}
+  .hero .l .stop{letter-spacing:.04em;text-transform:none;background:rgba(240,120,90,.9);border-radius:10px;padding:1px 8px;opacity:1}
+  .hero .h{font-size:15px;font-weight:600;margin-top:5px;position:relative;white-space:nowrap}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;background:rgba(255,255,255,.1);border-radius:11px;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);position:relative}
+  .stats div{padding:7px 9px;font-size:10.5px;opacity:.88;white-space:nowrap}
+  .stats div+div{border-left:1px solid rgba(255,255,255,.14)}
+  .stats b{display:block;font-size:14px;font-weight:700;opacity:1}
+
+  /* tieu de nhom */
+  .sec{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a94a3;display:flex;align-items:center;gap:8px;margin:16px 4px 7px}
+  .sec:after{content:"";flex:1;height:1px;background:#dde2e8}
+
+  /* danh sach phong ban */
+  .list{background:var(--card);border-radius:15px;overflow:hidden;box-shadow:0 1px 2px rgba(20,40,75,.05)}
+  .row{display:flex;align-items:center;gap:11px;padding:10px 12px;cursor:pointer;position:relative;width:100%;border:0;background:none;
+    text-align:left;font:inherit;color:inherit;transition:background .2s,transform .12s;animation:in .45s cubic-bezier(.2,.8,.2,1) both}
+  .row+.row:before{content:"";position:absolute;left:53px;right:0;top:0;height:1px;background:var(--line)}
+  .row:active{transform:scale(.98)}
+  .ico{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;background:#eef2f7;color:var(--navy);flex:none;transition:background .25s,color .25s}
+  .ico svg{width:17px;height:17px}
+  .tx{flex:1;min-width:0}
+  .tx div{font-size:13px;font-weight:600;white-space:nowrap}
+  .tx small{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:1px}
+  .ct{font-size:10.5px;color:var(--teal);background:#e6f4f1;border-radius:10px;padding:2px 7px;white-space:nowrap}
+  .rd{width:18px;height:18px;border-radius:50%;border:1.5px solid #c8d0da;flex:none;transition:border .2s}
+  .row.sel{background:#f2f6fb}
+  .row.sel .ico{background:var(--navy);color:#fff}
+  .row.sel .rd{border:5px solid var(--navy)}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}}
+
+  /* yeu cau */
+  .ask{background:var(--card);border-radius:15px;padding:10px 12px 9px;box-shadow:0 1px 2px rgba(20,40,75,.05);animation:in .5s .25s cubic-bezier(.2,.8,.2,1) both}
+  textarea{width:100%;border:0;outline:0;resize:none;font:inherit;font-size:13.5px;line-height:1.45;color:var(--ink);background:none;min-height:64px;max-height:180px}
+  textarea::placeholder{color:#a3acb7}
+  textarea[readonly]{color:#3a4552}
+  .meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--sub);margin-top:4px}
+  .meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* nut giao */
+  .foot{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(12px + var(--safe));
+    background:linear-gradient(to top,var(--bg) 70%,rgba(243,245,248,0))}
+  .cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;max-width:496px;margin:0 auto;border:0;border-radius:14px;
+    background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;font:600 14px "Segoe UI",-apple-system,Roboto,sans-serif;padding:14px;
+    box-shadow:0 8px 20px rgba(20,40,75,.3);white-space:nowrap;cursor:pointer;transition:transform .12s,opacity .2s,box-shadow .2s}
+  .cta:active{transform:scale(.97)}
+  .cta:disabled{opacity:.45;box-shadow:none;cursor:default}
+  .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp .7s linear infinite;display:none}
+  .cta.busy .spin{display:block}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe));transform:translate(-50%,20px);background:rgba(23,33,43,.92);color:#fff;
+    font-size:12px;padding:8px 14px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="l"><span id="day"></span><span class="stop" id="stop" hidden>Máy trạm đang dừng</span></div>
+    <div class="h">Anh giao việc cho phòng nào?</div>
+    <div class="stats">
+      <div><b id="sr">0</b>đang làm</div>
+      <div><b id="sq">0</b>đang chờ</div>
+      <div><b id="sx">0</b>xong hôm nay</div>
+    </div>
+  </section>
+
+  <div class="sec">Phòng ban</div>
+  <div class="list" id="depts"></div>
+
+  <div class="sec">Yêu cầu</div>
+  <div class="ask">
+    <textarea id="req" rows="3" maxlength="1200" placeholder="Ví dụ: Làm PA cho trại heo Lộc Phát theo ảnh anh vừa gửi"></textarea>
+    <div class="meta"><span id="note"></span><span id="len"></span></div>
+  </div>
+</main>
+
+<div class="foot"><button class="cta" id="cta" disabled><span class="spin"></span><span id="ctaText">Chọn phòng ban</span></button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var ICON = {
+    kythuat: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/>',
+    baocao: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    congtac: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    crm: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'
+  };
+  // Phai trung voi tram/boos/phong_ban.py
+  var DEPTS = [
+    ["kythuat", "Kỹ thuật PA", "Phương án xử lý nước thải, liều dùng"],
+    ["baocao", "Báo cáo", "Word, PPT, biên bản khảo sát"],
+    ["congtac", "Công tác phí", "Hồ sơ công tác, chứng từ, đối chiếu"],
+    ["email", "Email", "Soạn nháp, chờ anh duyệt mới gửi"],
+    ["crm", "CRM", "Nhật ký khách hàng, báo cáo tuần"]
+  ];
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var inTelegram = !!(tg && tg.platform && tg.platform !== "unknown");
+  var $ = function (id) { return document.getElementById(id); };
+
+  // Du lieu bot gui kem: #bf=<base64url JSON> (Telegram co the them tham so khac vao sau dau #)
+  function readState() {
+    var m = /(?:^|[#&])bf=([A-Za-z0-9_-]+)/.exec(location.hash);
+    if (!m) return {};
+    try {
+      var b = m[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b.length % 4) b += "=";
+      var bin = atob(b), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var s = JSON.parse(new TextDecoder().decode(bytes));
+      return s && typeof s === "object" ? s : {};
+    } catch (e) { return {}; }
+  }
+  var st = readState();
+  var pending = typeof st.t === "string" ? st.t : "";
+  var cut = st.c === 1;
+  var chosen = null;
+
+  var d = new Date();
+  var days = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
+  $("day").textContent = days[d.getDay()] + " · " + String(d.getDate()).padStart(2, "0") + "/" +
+    String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+  $("sr").textContent = +st.r || 0;
+  $("sq").textContent = +st.q || 0;
+  $("sx").textContent = +st.x || 0;
+  $("stop").hidden = !st.z;
+
+  var list = $("depts"), per = st.k || {};
+  DEPTS.forEach(function (x, i) {
+    var b = document.createElement("button");
+    b.className = "row";
+    b.type = "button";
+    b.dataset.code = x[0];
+    b.style.animationDelay = (60 + i * 45) + "ms";
+    var n = +per[x[0]] || 0;
+    b.innerHTML = '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+      'stroke-linecap="round" stroke-linejoin="round">' + ICON[x[0]] + '</svg></span>' +
+      '<span class="tx"><div></div><small></small></span>' +
+      (n ? '<span class="ct">' + n + ' đang làm</span>' : '') + '<span class="rd"></span>';
+    b.querySelector(".tx div").textContent = x[1];
+    b.querySelector(".tx small").textContent = x[2];
+    b.addEventListener("click", function () { pick(x[0], b); });
+    list.appendChild(b);
+  });
+
+  var req = $("req");
+  if (pending) {
+    req.value = pending + (cut ? "…" : "");
+    if (cut) req.readOnly = true;
+  }
+  var notes = [];
+  if (st.f) notes.push("Kèm ảnh/file anh vừa gửi");
+  if (cut) notes.push("Yêu cầu dài, em giữ nguyên bản anh đã nhắn");
+  $("note").textContent = notes.join(" · ");
+  function grow() { req.style.height = "auto"; req.style.height = Math.min(req.scrollHeight, 180) + "px"; }
+  req.addEventListener("input", function () { grow(); refresh(); });
+  setTimeout(grow, 0);
+
+  function name(code) { for (var i = 0; i < DEPTS.length; i++) if (DEPTS[i][0] === code) return DEPTS[i][1]; return ""; }
+  function pick(code, el) {
+    chosen = code;
+    [].forEach.call(list.children, function (r) { r.classList.toggle("sel", r === el); });
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    refresh();
+  }
+  function text() { return req.value.trim(); }
+  function refresh() {
+    var t = text();
+    $("len").textContent = (!cut && t.length > 900) ? t.length + "/1200" : "";
+    $("ctaText").textContent = !chosen ? "Chọn phòng ban" : !t ? "Ghi yêu cầu để giao" : "Giao cho " + name(chosen);
+    $("cta").disabled = !chosen || !t;
+  }
+  function toast(msg) {
+    var el = $("toast"); el.textContent = msg; el.classList.add("on");
+    setTimeout(function () { el.classList.remove("on"); }, 2600);
+  }
+
+  $("cta").addEventListener("click", function () {
+    var t = text();
+    if (!chosen || !t) return;
+    var same = pending && (cut || t === pending.trim());
+    var data = JSON.stringify(same ? { d: chosen, p: 1 } : { d: chosen, t: t });
+    if (new TextEncoder().encode(data).length > 4096) { toast("Yêu cầu quá dài, anh rút gọn lại nha"); return; }
+    var btn = $("cta");
+    btn.classList.add("busy"); btn.disabled = true; $("ctaText").textContent = "Đang giao…";
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+    if (!inTelegram) {
+      setTimeout(function () {
+        btn.classList.remove("busy"); refresh();
+        toast("Mở từ nút Giao việc trong Telegram để giao thật");
+      }, 700);
+      return;
+    }
+    setTimeout(function () { tg.sendData(data); }, 250);  // de anh thay nut dang chay roi man hinh tu dong
+  });
+
+  if (tg) {
+    try {
+      tg.ready(); tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#f3f5f8");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#f3f5f8");
+    } catch (e) {}
+  }
+  refresh();
+})();
+</script>
+</body>
+</html>
