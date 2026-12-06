@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Phiếu + slide KQ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--blue:#1677ff;--blue2:#4a96ff;--navy:#14284b;--ink:#17212b;--sub:#707a86;--line:#e3e9f1;--bg:#f3f5f8;--pale:#ecf3ff;--warn:#fff6e0;--warnb:#f0c46a;--bad:#c0472f;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;padding:12px 12px calc(96px + var(--safe))}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:19px;color:var(--navy);margin:2px 2px 2px}.hint{font-size:12.5px;color:var(--sub);margin:0 2px 12px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+.lb{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--sub);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.lb a{color:var(--blue);text-transform:none;letter-spacing:0;font-weight:600;font-size:13px;cursor:pointer}
+input{font:inherit;color:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcfe;outline:none;min-width:0}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(22,119,255,.12);background:#fff}
+input.v{background:var(--warn);border-color:var(--warnb)}
+.f{margin-bottom:8px}.f span{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
+.two{display:flex;gap:8px}.two>*{flex:1;min-width:0}
+.seg{display:flex;background:#e9eef6;border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--sub);padding:9px 4px;border-radius:9px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.more{display:none}.more.open{display:block}
+.grid{overflow-x:auto;margin:0 -4px;padding:0 4px 4px}
+table{border-collapse:separate;border-spacing:0;width:100%}
+.cn,td.n{position:sticky;left:0;z-index:1}td.n{background:#fff}
+th{background:var(--blue);color:#fff;font-weight:600;font-size:12px;padding:6px 3px;white-space:nowrap}
+th:first-child{border-radius:10px 0 0 0}th:last-child{border-radius:0 10px 0 0}
+th input{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;text-align:center;font-weight:600;font-size:12.5px;padding:7px 4px}
+th input::placeholder{color:rgba(255,255,255,.7)}
+th input:focus{background:rgba(255,255,255,.28);box-shadow:none;border-color:#fff}
+td{padding:3px;border-bottom:1px solid var(--line)}
+td input{text-align:center;padding:9px 4px;font-size:14px}
+td.n input{text-align:left;font-weight:600;padding-left:8px}
+td.n,th.cn{min-width:134px}td.u,th.cu{min-width:68px}td.v,th.cv{min-width:78px}td.q,th.cq{min-width:70px}.cx{width:26px}
+.x{border:0;background:none;color:#b3bcc8;font-size:20px;line-height:1;cursor:pointer;padding:4px}
+.row{display:flex;gap:8px;margin-top:10px}
+.btn2{flex:1;border:1.5px dashed #b9cbe6;background:none;color:var(--blue);font:inherit;font-weight:600;font-size:14px;padding:10px;border-radius:12px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{border:0;background:var(--pale);color:var(--blue);border-radius:20px;padding:7px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.warnline{font-size:12px;color:#9a6a12;margin-top:8px;display:none}
+.note{font-size:12px;color:var(--sub);margin-top:6px}
+.checks{display:flex;gap:8px}
+.chk{flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;font-weight:600;font-size:14px;user-select:none}
+.chk.on{border-color:var(--blue);background:var(--pale);color:var(--blue)}
+.chk i{width:18px;height:18px;border-radius:5px;border:2px solid #b9c6d8;display:inline-block;flex:none;position:relative}
+.chk.on i{background:var(--blue);border-color:var(--blue)}
+.chk.on i:after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ft{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(12px + var(--safe))}
+.ft .in{max-width:720px;margin:0 auto}
+.go{width:100%;border:0;background:linear-gradient(90deg,var(--blue),var(--blue2));color:#fff;font:inherit;font-weight:700;font-size:16px;padding:15px;border-radius:14px;cursor:pointer}
+.go:disabled{opacity:.55}
+.err{color:var(--bad);font-size:13px;margin-bottom:8px;display:none}
+</style></head>
+<body><div class="wrap">
+<h1>Phiếu + slide kết quả phân tích</h1>
+<div class="hint">Nhập như Excel. Không tự tính mức giảm, hiệu suất. Bấm Xuất là em gửi phiếu PDF và slide ảnh.</div>
+
+<div class="card">
+  <div class="lb">Khách hàng</div>
+  <div class="f"><span>Đơn vị</span><input id="dv" placeholder="Ví dụ: Scenia Bay Nha Trang" maxlength="120"></div>
+  <div class="two">
+    <div class="f"><span>Ngày lấy mẫu</span><input id="nl" placeholder="dd/mm/yyyy" maxlength="30"></div>
+    <div class="f"><span>Ngày thử nghiệm</span><input id="nt" placeholder="dd/mm/yyyy" maxlength="30"></div>
+  </div>
+  <div class="lb" style="margin:6px 0 0"><span></span><a id="moreBtn">Thêm thông tin phiếu ▾</a></div>
+  <div class="more" id="more">
+    <div class="f" style="margin-top:8px"><span>Loại mẫu</span><input id="lm" maxlength="40"></div>
+    <div class="f"><span>Tình trạng mẫu</span><input id="tt" maxlength="120"></div>
+    <div class="f"><span>Nơi lập phiếu</span><input id="noi" maxlength="40"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="lb">Các cột là</div>
+  <div class="seg" id="ck"><button data-v="vitri">Vị trí lấy mẫu</button><button data-v="ngay">Ngày lấy mẫu</button></div>
+</div>
+
+<div class="card">
+  <div class="lb">Bảng kết quả <a id="clearBtn">Xoá số</a></div>
+  <div class="grid"><table id="tb"></table></div>
+  <div class="warnline" id="vangNote">⚠ Ô vàng: em đọc trên phiếu không chắc, anh soát lại.</div>
+  <div class="row"><button class="btn2" id="addRow">+ Dòng</button><button class="btn2" id="addCol">+ Cột</button><button class="btn2" id="delCol">− Cột</button></div>
+  <div class="chips" id="chips"></div>
+  <div class="f" style="margin-top:12px"><span>Quy chuẩn cột QCĐK (để trống cột QCĐK thì phiếu bỏ cột này)</span><input id="qc" maxlength="80"></div>
+</div>
+
+<div class="card">
+  <div class="lb">Nhận xét trên slide (tối đa 3 ý)</div>
+  <div class="f"><input id="x0" maxlength="160" placeholder="Ví dụ: pH thấp, độ kiềm chưa đủ cho xử lý amoni."></div>
+  <div class="f"><input id="x1" maxlength="160"></div>
+  <div class="f" style="margin:0"><input id="x2" maxlength="160"></div>
+  <div class="note">Em luôn thêm câu: vi sinh là sản phẩm hỗ trợ, hiệu quả phụ thuộc công nghệ và điều kiện vận hành.</div>
+</div>
+
+<div class="card">
+  <div class="lb">Ảnh minh họa trên slide</div>
+  <div class="seg" id="anh"><button data-v="auto">Tự động</button><button data-v="resort">Resort / KS</button><button data-v="heo">Trại heo</button><button data-v="khac">Không ảnh</button></div>
+  <div class="hint" style="margin:8px 2px 0">Tự động: em chọn ảnh theo tên đơn vị, ngành chưa có ảnh thì Codex vẽ (không gửi tên khách).</div>
+</div>
+
+<div class="card">
+  <div class="lb">Xuất</div>
+  <div class="checks"><div class="chk on" data-v="phieu"><i></i>Phiếu kết quả</div><div class="chk on" data-v="slide"><i></i>Slide</div></div>
+  <div class="chk" id="ky" style="margin-top:8px"><i></i>Ký tên trên phiếu (chữ ký anh Lâm)</div>
+  <div class="hint" style="margin:6px 2px 0">Không tick thì phiếu chỉ in tên, không có chữ ký. Mỗi lần mở bảng ô này đều bỏ trống.</div>
+</div>
+</div>
+
+<div class="ft"><div class="in"><div class="err" id="err"></div><button class="go" id="go">Xuất phiếu</button></div></div>
+
+<script>
+(function(){
+var tg = window.Telegram && window.Telegram.WebApp;
+var MAXC = 6, MAXR = 12, KEY = "bfresh_kq_nhap";
+var DEF = {lm:"Nước thải", tt:"Mẫu sau khi lấy được chứa trong chai nhựa 500ml.", noi:"TP Hồ Chí Minh",
+           qc:"Cột B, QCVN14:2008/BTNMT", c:["Đầu vào","Đầu ra"], a:"auto", ck:"vitri", ra:["phieu","slide"]};
+var CHIPS = [["pH","-"],["COD","mg/L"],["BOD5","mg/L"],["TSS","mg/L"],["Amoni (Tính theo N)","mg/L"],["Nitrat (Tính theo N)","mg/L"],
+             ["Tổng N (Tính theo N)","mg/L"],["Tổng P (Tính theo P)","mg/L"],["Phosphat (Tính theo P)","mg/L"],["SV30","%"],["Coliform","MPN/100mL"]];
+var st;
+
+function b64dec(s){ s = s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length % 4) s += "=";
+  var bin = atob(s), bytes = new Uint8Array(bin.length); for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes); }
+function load(){
+  var m = location.hash.match(/[#&]d=([^&]+)/);
+  if (m) { try { return JSON.parse(b64dec(m[1])); } catch(e){} }
+  try { var s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch(e){}
+  return null; }
+function blank(){ return {dv:"", nl:"", nt:"", lm:DEF.lm, tt:DEF.tt, noi:DEF.noi, qc:DEF.qc, c:DEF.c.slice(), a:DEF.a, ck:DEF.ck, ra:DEF.ra.slice(),
+  r:[["pH","-","","","5 – 9"],["COD","mg/L","","",""],["Amoni (Tính theo N)","mg/L","","","10"]], x:["","",""], vang:[]}; }
+function norm(d){
+  var b = blank(); if (!d || typeof d !== "object") return b;
+  ["dv","nl","nt","lm","tt","noi","qc","a","ck"].forEach(function(k){ if (typeof d[k] === "string") b[k] = d[k]; });
+  if (d.lm === "") b.lm = DEF.lm; if (d.tt === "") b.tt = DEF.tt; if (d.noi === "") b.noi = DEF.noi;
+  if (Array.isArray(d.c) && d.c.length) b.c = d.c.slice(0, MAXC).map(String);
+  if (Array.isArray(d.r) && d.r.length) b.r = d.r.slice(0, MAXR).map(function(r){ r = (Array.isArray(r) ? r : []).map(function(x){ return x == null ? "" : String(x); });
+    while (r.length < b.c.length + 3) r.push(""); return r.slice(0, b.c.length + 3); });
+  if (Array.isArray(d.x)) { b.x = d.x.slice(0,3).map(String); while (b.x.length < 3) b.x.push(""); }
+  if (Array.isArray(d.ra)) b.ra = d.ra.filter(function(v){ return v === "phieu" || v === "slide"; });
+  if (Array.isArray(d.vang)) b.vang = d.vang;
+  if (["auto","resort","heo","khac"].indexOf(b.a) < 0) b.a = DEF.a; if (b.ck !== "ngay") b.ck = "vitri";
+  return b; }
+function isV(r, c){ return st.vang.some(function(v){ return v[0] === r && v[1] === c; }); }
+function unV(r, c){ st.vang = st.vang.filter(function(v){ return !(v[0] === r && v[1] === c); }); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+function el(t, a){ var e = document.createElement(t); if (a) for (var k in a) e[k] = a[k]; return e; }
+
+function drawTable(){
+  var tb = document.getElementById("tb"); tb.innerHTML = ""; var n = st.c.length;
+  var hr = el("tr"); hr.appendChild(el("th", {className:"cn", textContent:"Chỉ tiêu"})); hr.appendChild(el("th", {className:"cu", textContent:"Đơn vị"}));
+  st.c.forEach(function(name, j){ var th = el("th", {className:"cv"}); var inp = el("input", {value:name, maxLength:24, placeholder:st.ck === "ngay" ? "dd/mm" : "Vị trí"});
+    inp.oninput = function(){ st.c[j] = inp.value; save(); }; th.appendChild(inp); hr.appendChild(th); });
+  hr.appendChild(el("th", {className:"cq", textContent:"QCĐK"})); hr.appendChild(el("th", {className:"cx"})); tb.appendChild(hr);
+  st.r.forEach(function(row, i){
+    var tr = el("tr");
+    row.forEach(function(v, j){
+      var td = el("td", {className: j === 0 ? "n" : j === 1 ? "u" : j === n + 2 ? "q" : "v"});
+      var inp = el("input", {value:v, maxLength: j === 0 ? 60 : 20});
+      if (isV(i, j)) inp.className = "v";
+      inp.oninput = function(){ st.r[i][j] = inp.value; if (isV(i, j)) { unV(i, j); inp.className = ""; } save(); };
+      td.appendChild(inp); tr.appendChild(td); });
+    var td = el("td"); var x = el("button", {className:"x", textContent:"×", title:"Bỏ dòng"});
+    x.onclick = function(){ st.r.splice(i, 1); st.vang = st.vang.filter(function(v){ return v[0] !== i; }).map(function(v){ return v[0] > i ? [v[0]-1, v[1]] : v; });
+      if (!st.r.length) st.r.push(["","","","",""].slice(0, n + 3)); save(); drawTable(); };
+    td.appendChild(x); tr.appendChild(td); tb.appendChild(tr); });
+  document.getElementById("vangNote").style.display = st.vang.length ? "block" : "none";
+  document.getElementById("addCol").disabled = n >= MAXC; document.getElementById("delCol").disabled = n <= 1;
+  document.getElementById("addRow").disabled = st.r.length >= MAXR; }
+function addRow(name, unit){
+  if (st.r.length >= MAXR) return; var row = [name || "", unit || ""]; for (var j = 0; j < st.c.length + 1; j++) row.push("");
+  var last = st.r[st.r.length - 1]; if (last && !last.join("").trim()) st.r.pop();
+  st.r.push(row); save(); drawTable(); }
+function addCol(){ if (st.c.length >= MAXC) return; var n = st.c.length;
+  st.c.push(st.ck === "ngay" ? "" : "Mẫu " + (n + 1)); st.r.forEach(function(r){ r.splice(n + 2, 0, ""); });
+  st.vang = st.vang.map(function(v){ return v[1] >= n + 2 ? [v[0], v[1] + 1] : v; }); save(); drawTable(); }
+function delCol(){ var n = st.c.length; if (n <= 1) return; st.c.pop(); st.r.forEach(function(r){ r.splice(n + 1, 1); });
+  st.vang = st.vang.filter(function(v){ return v[1] !== n + 1; }).map(function(v){ return v[1] > n + 1 ? [v[0], v[1] - 1] : v; }); save(); drawTable(); }
+
+function seg(id, key, after){ var box = document.getElementById(id);
+  function paint(){ [].forEach.call(box.children, function(b){ b.className = b.dataset.v === st[key] ? "on" : ""; }); }
+  [].forEach.call(box.children, function(b){ b.onclick = function(){ st[key] = b.dataset.v; paint(); save(); if (after) after(); }; }); paint(); }
+function bind(id){ var e = document.getElementById(id); e.value = st[id] || ""; e.oninput = function(){ st[id] = e.value; save(); }; }
+
+function collect(){
+  var n = st.c.length;
+  var rows = st.r.map(function(r){ return r.map(function(x){ return String(x).trim(); }); }).filter(function(r){ return r.join(""); });
+  return {k:"kq", dv:st.dv.trim(), lm:st.lm.trim(), nl:st.nl.trim(), nt:st.nt.trim(), tt:st.tt.trim(), noi:st.noi.trim(),
+          c:st.c.map(function(x){ return x.trim(); }), r:rows, qc:st.qc.trim(),
+          x:st.x.map(function(x){ return x.trim(); }).filter(Boolean), a:st.a, ck:st.ck, ra:st.ra, ky:ky}; }
+function fail(msg, id){ var e = document.getElementById("err"); e.textContent = msg; e.style.display = "block";
+  if (id) { var f = document.getElementById(id); if (f) f.focus(); } if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error"); }
+
+st = norm(load());
+["dv","nl","nt","lm","tt","noi","qc"].forEach(bind);
+st.x.forEach(function(v, i){ var e = document.getElementById("x" + i); e.value = v; e.oninput = function(){ st.x[i] = e.value; save(); }; });
+seg("ck", "ck", drawTable); seg("anh", "a");
+var ky = false, kyEl = document.getElementById("ky");  // ky ten: khong luu, moi lan mo deu bo trong
+kyEl.onclick = function(){ ky = !ky; kyEl.className = "chk" + (ky ? " on" : ""); };
+[].forEach.call(document.querySelectorAll(".chk[data-v]"), function(c){
+  function paint(){ c.className = "chk" + (st.ra.indexOf(c.dataset.v) >= 0 ? " on" : ""); }
+  c.onclick = function(){ var i = st.ra.indexOf(c.dataset.v); if (i >= 0) st.ra.splice(i, 1); else st.ra.push(c.dataset.v); paint(); save(); }; paint(); });
+var chips = document.getElementById("chips");
+CHIPS.forEach(function(ch){ var b = el("button", {textContent:"+ " + ch[0].replace(/ \(Tính theo [NP]\)/, "")}); b.onclick = function(){ addRow(ch[0], ch[1]); }; chips.appendChild(b); });
+document.getElementById("addRow").onclick = function(){ addRow(); };
+document.getElementById("addCol").onclick = addCol; document.getElementById("delCol").onclick = delCol;
+document.getElementById("moreBtn").onclick = function(){ var m = document.getElementById("more"); m.classList.toggle("open");
+  this.textContent = m.classList.contains("open") ? "Thu gọn ▴" : "Thêm thông tin phiếu ▾"; };
+document.getElementById("clearBtn").onclick = function(){ var n = st.c.length;
+  st.r.forEach(function(r){ for (var j = 2; j < n + 2; j++) r[j] = ""; }); st.vang = []; save(); drawTable(); };
+drawTable();
+
+document.getElementById("go").onclick = function(){
+  document.getElementById("err").style.display = "none";
+  var d = collect();
+  if (!d.dv) return fail("Anh ghi tên đơn vị.", "dv");
+  if (!d.nl) return fail("Anh ghi ngày lấy mẫu.", "nl");
+  if (!d.r.length) return fail("Bảng chưa có chỉ tiêu nào.");
+  for (var i = 0; i < d.r.length; i++) if (!d.r[i][0]) return fail("Dòng " + (i + 1) + " chưa ghi tên chỉ tiêu.");
+  if (!d.ra.length) return fail("Anh chọn xuất phiếu, slide hoặc cả hai.");
+  var data = JSON.stringify(d);
+  if (new TextEncoder().encode(data).length > 4096) return fail("Bảng dài quá, anh bớt chữ ở nhận xét hoặc tên chỉ tiêu.");
+  if (!tg || !tg.sendData) return fail("Anh mở bảng này từ nút trong bot BFresh nha.");
+  function send(){ st.vang = []; save(); var go = document.getElementById("go"); go.disabled = true; go.textContent = "Đang gửi…";
+    setTimeout(function(){ tg.sendData(data); }, 200); }
+  if (st.vang.length && tg.showConfirm) return tg.showConfirm("Còn " + st.vang.length + " ô vàng chưa soát. Vẫn xuất?", function(ok){ if (ok) send(); });
+  send(); };
+if (tg) { tg.ready(); tg.expand(); }
+})();
+</script>
+</body></html>
