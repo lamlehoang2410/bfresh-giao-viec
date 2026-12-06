@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Bảng liều vi sinh</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--blue:#1677ff;--blue2:#4a96ff;--navy:#14284b;--ink:#17212b;--sub:#707a86;--line:#e3e9f1;--bg:#f3f5f8;--pale:#ecf3ff;--bad:#c0472f;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;padding:12px 12px calc(120px + var(--safe))}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:19px;color:var(--navy);margin:2px 2px}.hint{font-size:12.5px;color:var(--sub);margin:0 2px 12px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+.lb{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--sub);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+input,select{font:inherit;color:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcfe;outline:none;min-width:0}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8a95a3 50%),linear-gradient(135deg,#8a95a3 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:26px}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(22,119,255,.12);background:#fff}
+.f{margin-bottom:8px}.f span{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
+.two{display:flex;gap:8px}.two>*{flex:1;min-width:0}
+.three{display:grid;grid-template-columns:1fr 84px 1.2fr;gap:8px}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ph input{max-width:170px}
+.ph b{font-size:15px;color:var(--navy);flex:1}
+.it{border:1px solid var(--line);border-radius:14px;padding:10px 10px 4px;margin-bottom:10px;background:#fcfdff}
+.it .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.it .no{flex:none;width:26px;height:26px;border-radius:8px;background:var(--pale);color:var(--blue);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.it .top input{font-weight:600}
+.x{flex:none;border:0;background:none;color:#b3bcc8;font-size:22px;line-height:1;cursor:pointer;padding:2px 4px}
+.money{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin:2px 2px 6px}
+.money b{color:var(--navy);font-size:14px}
+.btn2{width:100%;border:1.5px dashed #b9cbe6;background:none;color:var(--blue);font:inherit;font-weight:600;font-size:14px;padding:10px;border-radius:12px;cursor:pointer}
+.btn2:disabled{opacity:.4}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pale);color:var(--navy);font-weight:700;font-size:14px}
+.sum small{display:block;font-weight:500;color:var(--sub);font-size:12px}
+.seg{display:flex;background:#e9eef6;border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--sub);padding:9px 4px;border-radius:9px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ft{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(12px + var(--safe))}
+.ft .in{max-width:720px;margin:0 auto}
+.tot{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin:0 2px 8px}.tot b{color:var(--navy)}
+.go{width:100%;border:0;background:linear-gradient(90deg,var(--blue),var(--blue2));color:#fff;font:inherit;font-weight:700;font-size:16px;padding:15px;border-radius:14px;cursor:pointer}
+.go:disabled{opacity:.55}
+.err{color:var(--bad);font-size:13px;margin-bottom:8px;display:none}
+</style></head>
+<body><div class="wrap">
+<h1>Bảng liều lượng vi sinh</h1>
+<div class="hint">Anh nhập sản phẩm, số lượng và đơn giá. Em tự tính thành tiền và tổng, rồi gửi slide PDF theo mẫu BFresh.</div>
+
+<div class="card">
+  <div class="lb">Khách hàng</div>
+  <div class="f"><span>Tên khách / công trình</span><input id="dv" maxlength="120" placeholder="Ví dụ: Resort Trí Nguyên – Nha Trang"></div>
+  <div class="two">
+    <div class="f"><span>Q thiết kế</span><input id="qtk" maxlength="40" placeholder="300 m³/ngày"></div>
+    <div class="f"><span>Q thực tế</span><input id="qtt" maxlength="40" placeholder="20 – 30 m³/ngày"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="lb">Liều ban đầu</div>
+  <div class="ph"><b>Thời gian</b><input id="nd" maxlength="20" placeholder="8 ngày đầu"></div>
+  <div id="b"></div>
+  <button class="btn2" id="addB">+ Sản phẩm</button>
+  <div class="sum"><span>Tổng chi phí ban đầu</span><span id="sumB">0 đ</span></div>
+</div>
+
+<div class="card">
+  <div class="lb">Liều duy trì (số lượng tính theo tháng)</div>
+  <div class="ph"><b>Số tháng</b><input id="tm" maxlength="2" inputmode="numeric" placeholder="6"></div>
+  <div id="m"></div>
+  <button class="btn2" id="addM">+ Sản phẩm</button>
+  <div class="sum"><span>Tổng duy trì<small id="sumM1">0 đ / tháng</small></span><span id="sumM">0 đ</span></div>
+</div>
+
+<div class="card">
+  <div class="lb">Thông tin thêm</div>
+  <div class="f"><span>Ngày cập nhật tỷ giá Vietcombank (để trống thì bỏ dòng này)</span><input id="tg" maxlength="12" placeholder="04.12.2026"></div>
+  <div class="f" style="margin:10px 0 0"><span>Ảnh minh họa trên slide</span></div>
+  <div class="seg" id="anh"><button data-v="auto">Tự động</button><button data-v="resort">Resort / KS</button><button data-v="heo">Trại heo</button><button data-v="khac">Không ảnh</button></div>
+</div>
+</div>
+
+<datalist id="sp"><option>BAC UB-1003</option><option>BAC AM-1006</option><option>BAC OC-1101</option><option>BAC CS-1004</option><option>BAC GT-1202</option><option>BioFix SOC S</option><option>BioFix 114</option></datalist>
+
+<div class="ft"><div class="in"><div class="err" id="err"></div>
+  <div class="tot"><span>Ban đầu <b id="ftB">0</b></span><span>Duy trì <b id="ftM">0</b></span></div>
+  <button class="go" id="go">Xuất slide</button></div></div>
+
+<script>
+(function(){
+var tg = window.Telegram && window.Telegram.WebApp;
+var KEY = "bfresh_lieu_nhap", PKEY = "bfresh_lieu_gia", MAXR = 8, UNITS = ["kg","lít","gói","can","viên"];
+var st, gia = {};
+
+function b64dec(s){ s = s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length % 4) s += "=";
+  var bin = atob(s), bytes = new Uint8Array(bin.length); for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes); }
+function load(){
+  var m = location.hash.match(/[#&]d=([^&]+)/);
+  if (m) { try { return JSON.parse(b64dec(m[1])); } catch(e){} }
+  try { var s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch(e){}
+  return null; }
+function emptyRow(){ return ["","","","","","kg",""]; }
+function norm(d){
+  var b = {dv:"", qtk:"", qtt:"", nd:"8 ngày đầu", tm:"6", tg:"", a:"auto", b:[emptyRow()], m:[emptyRow()]};
+  if (!d || typeof d !== "object") return b;
+  ["dv","qtk","qtt","nd","tm","tg","a"].forEach(function(k){ if (typeof d[k] === "string") b[k] = d[k]; });
+  ["b","m"].forEach(function(k){ if (Array.isArray(d[k]) && d[k].length) b[k] = d[k].slice(0, MAXR).map(function(r){
+    r = (Array.isArray(r) ? r : []).map(function(x){ return x == null ? "" : String(x); }); while (r.length < 7) r.push(""); return r.slice(0, 7); }); });
+  if (["auto","resort","heo","khac"].indexOf(b.a) < 0) b.a = "auto";
+  return b; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); localStorage.setItem(PKEY, JSON.stringify(gia)); } catch(e){} }
+function el(t, a){ var e = document.createElement(t); if (a) for (var k in a) e[k] = a[k]; return e; }
+
+// cung quy tac voi bot: so luong dau phay la thap phan; don gia bo dau cham/phay
+function qty(s){ s = String(s).replace(/\s/g,""); return /^\d{1,6}([.,]\d{1,3})?$/.test(s) ? parseFloat(s.replace(",", ".")) : NaN; }
+function price(s){ s = String(s).toLowerCase().replace(/[\s.,đ₫]|vnd/g,""); return /^\d{1,10}$/.test(s) ? parseInt(s, 10) : NaN; }
+function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function rowMoney(r){ var q = qty(r[4]), g = price(r[6]); return (q > 0 && g > 0) ? Math.round(q * g) : 0; }
+
+function input(r, j, ph, mode){ var i = el("input", {value:r[j], placeholder:ph, maxLength:[40,40,30,30,12,12,16][j]});
+  if (mode) i.inputMode = mode; return i; }
+function draw(k){
+  var box = document.getElementById(k); box.innerHTML = "";
+  st[k].forEach(function(r, i){
+    var it = el("div", {className:"it"});
+    var top = el("div", {className:"top"}); top.appendChild(el("div", {className:"no", textContent: i + 1}));
+    var sp = input(r, 0, "Tên sản phẩm"); sp.setAttribute("list", "sp");
+    sp.oninput = function(){ r[0] = sp.value; var g = gia[sp.value.trim()];
+      if (g && !r[6]) { r[6] = g[0]; r[5] = g[1] || r[5]; draw(k); return; } save(); };
+    top.appendChild(sp);
+    var x = el("button", {className:"x", textContent:"×", title:"Bỏ sản phẩm"});
+    x.onclick = function(){ st[k].splice(i, 1); if (!st[k].length) st[k].push(emptyRow()); save(); draw(k); };
+    top.appendChild(x); it.appendChild(top);
+    var two = el("div", {className:"two"});
+    [[1,"Vị trí (bể)"],[2,"Tần suất"]].forEach(function(p){ var f = el("div", {className:"f"}); f.appendChild(el("span", {textContent:p[1]})); var inp = input(r, p[0], p[0] === 1 ? "Bể hiếu khí" : "1 lần / ngày");
+      inp.oninput = function(){ r[p[0]] = inp.value; save(); }; f.appendChild(inp); two.appendChild(f); });
+    it.appendChild(two);
+    var three = el("div", {className:"three"});
+    var f1 = el("div", {className:"f"}); f1.appendChild(el("span", {textContent:"Liều mỗi lần"})); var lieu = input(r, 3, "0.5 kg / lần"); lieu.oninput = function(){ r[3] = lieu.value; save(); }; f1.appendChild(lieu);
+    var f2 = el("div", {className:"f"}); var sel = el("select"); UNITS.concat(UNITS.indexOf(r[5]) < 0 && r[5] ? [r[5]] : []).forEach(function(u){ sel.appendChild(el("option", {value:u, textContent:u})); });
+    sel.value = r[5] || "kg";
+    var f3 = el("div", {className:"f"}); f3.appendChild(el("span", {textContent: k === "m" ? "SL / tháng" : "Số lượng"})); var sl = input(r, 4, "4", "decimal"); f3.appendChild(sl);
+    three.appendChild(f3); f2.appendChild(el("span", {textContent:"Đơn vị"})); f2.appendChild(sel); three.appendChild(f2);
+    var f4 = el("div", {className:"f"}); f4.appendChild(el("span", {textContent:"Đơn giá (đ)"})); var g = input(r, 6, "2,633,840", "numeric"); f4.appendChild(g); three.appendChild(f4);
+    it.appendChild(f1); it.appendChild(three);
+    var mo = el("div", {className:"money"}); var mb = el("b"); mo.appendChild(el("span", {textContent: k === "m" ? "Thành tiền / tháng" : "Thành tiền"})); mo.appendChild(mb); it.appendChild(mo);
+    function upd(){ var v = rowMoney(r); mb.textContent = v ? fmt(v) + " đ" : "—"; totals(); }
+    sl.oninput = function(){ r[4] = sl.value; save(); upd(); };
+    sel.onchange = function(){ r[5] = sel.value; remember(r); save(); };
+    g.oninput = function(){ r[6] = g.value; remember(r); save(); upd(); };
+    g.onblur = function(){ var v = price(g.value); if (v > 0) { g.value = fmt(v); r[6] = g.value; remember(r); save(); } };
+    upd(); box.appendChild(it); });
+  document.getElementById(k === "b" ? "addB" : "addM").disabled = st[k].length >= MAXR; }
+function remember(r){ var n = r[0].trim(); if (n && price(r[6]) > 0) gia[n] = [r[6], r[5]]; }
+function sum(k){ return st[k].reduce(function(s, r){ return s + rowMoney(r); }, 0); }
+function totals(){
+  var b = sum("b"), m = sum("m"), t = parseInt(st.tm, 10) || 0;
+  document.getElementById("sumB").textContent = fmt(b) + " đ";
+  document.getElementById("sumM1").textContent = fmt(m) + " đ / tháng";
+  document.getElementById("sumM").textContent = fmt(m * t) + " đ" + (t ? "" : "");
+  document.getElementById("ftB").textContent = fmt(b) + " đ";
+  document.getElementById("ftM").textContent = fmt(m * t) + " đ" + (t ? " (" + t + " tháng)" : ""); }
+function bind(id, after){ var e = document.getElementById(id); e.value = st[id] || ""; e.oninput = function(){ st[id] = e.value; save(); if (after) after(); }; }
+function fail(msg, id){ var e = document.getElementById("err"); e.textContent = msg; e.style.display = "block";
+  if (id) { var f = document.getElementById(id); if (f) f.focus(); } if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error"); }
+
+st = norm(load());
+try { gia = JSON.parse(localStorage.getItem(PKEY) || "{}") || {}; } catch(e){ gia = {}; }
+["dv","qtk","qtt","nd","tg"].forEach(function(id){ bind(id); }); bind("tm", totals);
+var segBox = document.getElementById("anh");
+function paint(){ [].forEach.call(segBox.children, function(b){ b.className = b.dataset.v === st.a ? "on" : ""; }); }
+[].forEach.call(segBox.children, function(b){ b.onclick = function(){ st.a = b.dataset.v; paint(); save(); }; }); paint();
+document.getElementById("addB").onclick = function(){ if (st.b.length < MAXR) { st.b.push(emptyRow()); save(); draw("b"); } };
+document.getElementById("addM").onclick = function(){ if (st.m.length < MAXR) { st.m.push(emptyRow()); save(); draw("m"); } };
+draw("b"); draw("m"); totals();
+
+document.getElementById("go").onclick = function(){
+  document.getElementById("err").style.display = "none";
+  var clean = function(rows){ return rows.map(function(r){ return r.map(function(x){ return String(x).trim(); }); })
+    .filter(function(r){ return r[0] || r[1] || r[2] || r[3] || r[4] || r[6]; }); };
+  var d = {k:"lieu", dv:st.dv.trim(), qtk:st.qtk.trim(), qtt:st.qtt.trim(), nd:st.nd.trim(), tm:st.tm.trim(), tg:st.tg.trim(), a:st.a,
+           b:clean(st.b), m:clean(st.m)};
+  if (!d.dv) return fail("Anh ghi tên khách hàng.", "dv");
+  if (!d.b.length && !d.m.length) return fail("Bảng chưa có sản phẩm nào.");
+  var parts = [["b","Liều ban đầu"],["m","Liều duy trì"]];
+  for (var p = 0; p < 2; p++) { var rows = d[parts[p][0]];
+    for (var i = 0; i < rows.length; i++) { var r = rows[i], w = parts[p][1] + " – sản phẩm " + (i + 1);
+      if (!r[0]) return fail(w + ": chưa ghi tên sản phẩm.");
+      if (!(qty(r[4]) > 0)) return fail(w + ": số lượng phải là số (ví dụ 2.4).");
+      if (!(price(r[6]) > 0)) return fail(w + ": đơn giá phải là số tiền."); } }
+  if (d.m.length && !/^\d{1,2}$/.test(d.tm)) return fail("Anh ghi số tháng duy trì.", "tm");
+  var data = JSON.stringify(d);
+  if (new TextEncoder().encode(data).length > 4096) return fail("Bảng dài quá, anh bớt chữ ở vị trí hoặc tần suất.");
+  if (!tg || !tg.sendData) return fail("Anh mở bảng này từ nút trong bot BFresh nha.");
+  var go = document.getElementById("go"); go.disabled = true; go.textContent = "Đang gửi…"; save();
+  setTimeout(function(){ tg.sendData(data); }, 200); };
+if (tg) { tg.ready(); tg.expand(); }
+})();
+</script>
+</body></html>
