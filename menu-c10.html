@@ -415,6 +415,9 @@
 
   // ---------------------------------------------------------- Ho so cong tac (anh chot 07/12: xong = da gui mail ke toan + ke toan da duyet)
   // Phai trung voi tram/boos/hsct.py (menu_state, parse_marks): chuyen chua xong [id, ten, ngay di YYMMDD, da gui]
+  // Menu chat qua (goi JAMO uu tien): chi co {n: so chuyen chua xong, c: ten chuyen dang gom} -> bam xin bot gui bang day du
+  // khong co bf.h (Menu het cho, hoac chua co chuyen nao): dong chung, bam la bot gui bang day du
+  var hMini = bf && !(bf.h && Array.isArray(bf.h.d)) ? (bf.h || {n: 0, c: ""}) : null;
   var hc = bf && bf.h && Array.isArray(bf.h.d) ? bf.h : {c: null, d: [], x: 0}, hState = {};
   function hSt(t) { var v = hState[t[0]]; return v[0] && v[1] ? "xong" : v[0] ? "cho" : "do"; }
   var HST = {do: ["Chưa gửi mail", "c-wait"], cho: ["Chờ duyệt", "c-nav"], xong: ["Xong", "c-ok"]};
@@ -436,6 +439,11 @@
     var curT = hc.d.filter(function (t) { return t[0] === hc.c; })[0];
     var sub = open.length ? open.length + " chuyến chưa xong" : "Không còn chuyến nào dang dở";
     if (curT) sub += " · đang gom: " + curT[1];
+    if (hMini) {
+      var ms = (+hMini.n ? (+hMini.n) + " chuyến chưa xong" + (hMini.c ? " · đang gom: " + hMini.c : "") + " · " : "") + "bấm để mở danh sách";
+      box.appendChild(row("congtac", "Hồ sơ công tác", ms, +hMini.n ? chip((+hMini.n) + " chưa xong", "c-wait") : null, function (me) { send("bf_hs", me); }, true));
+      return;
+    }
     var r = row("congtac", "Hồ sơ công tác", sub, open.length ? chip(open.length + " chưa xong", "c-wait") : null, function () { openHc(); }, true);
     r.style.animationDelay = (60 + (DEPTS.length + 1) * 45) + "ms";
     box.appendChild(r);
