@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Hồ sơ công tác</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--blue:#1677ff;--blue2:#4a96ff;--navy:#14284b;--ink:#17212b;--sub:#707a86;--line:#e3e9f1;--bg:#f3f5f8;--pale:#ecf3ff;--bad:#c0472f;--ok:#1f9d55;--okp:#e6f6ec;--warn:#b26a00;--warnp:#fff4e0;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;padding:12px 12px calc(110px + var(--safe))}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:19px;color:var(--navy);margin:2px 2px}.hint{font-size:12.5px;color:var(--sub);margin:0 2px 12px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+.lb{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--sub);text-transform:uppercase;margin-bottom:8px}
+input{font:inherit;color:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcfe;outline:none;min-width:0}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(22,119,255,.12);background:#fff}
+.f{margin-bottom:8px}.f span{display:block;font-size:12px;color:var(--sub);margin:0 0 4px 2px}
+.two{display:flex;gap:8px}.two>*{flex:1;min-width:0}
+.seg{display:flex;background:#e9eef6;border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--sub);padding:10px 4px;border-radius:9px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.trip{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;border:2px solid transparent}
+.trip.cur{border-color:var(--blue)}
+.trip .hd{display:flex;align-items:flex-start;gap:10px}
+.trip .nm{flex:1;min-width:0}
+.trip .nm b{display:block;font-size:16px;color:var(--navy);line-height:1.3}
+.trip .nm small{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
+.chip{flex:none;font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.chip.do{background:var(--warnp);color:var(--warn)}.chip.cho{background:var(--pale);color:var(--blue)}.chip.xong{background:var(--okp);color:var(--ok)}
+.gom{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#fff;background:var(--blue);padding:3px 8px;border-radius:6px}
+.ghi{font-size:13px;color:var(--sub);margin-top:8px;line-height:1.4}
+.steps{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+.step{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer;user-select:none}
+.step+.step{border-top:1px dashed var(--line)}
+.box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid #c5cfdc;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700}
+.step.on .box{background:var(--ok);border-color:var(--ok)}
+.step.off{opacity:.45;cursor:default}
+.step .tx{flex:1;font-size:14.5px}.step .dt{font-size:12px;color:var(--sub)}
+.step.chg .tx{color:var(--blue);font-weight:600}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts button{flex:1;border:1px solid #cfdcf0;background:#f7faff;color:var(--blue);font:inherit;font-weight:600;font-size:13.5px;padding:10px 6px;border-radius:11px;cursor:pointer}
+.empty{text-align:center;color:var(--sub);font-size:14px;padding:22px 10px}
+.btn2{width:100%;border:1.5px dashed #b9cbe6;background:none;color:var(--blue);font:inherit;font-weight:600;font-size:14px;padding:11px;border-radius:12px;cursor:pointer}
+.ft{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(12px + var(--safe));display:none}
+.ft .in{max-width:720px;margin:0 auto}
+.go{width:100%;border:0;background:linear-gradient(90deg,var(--blue),var(--blue2));color:#fff;font:inherit;font-weight:700;font-size:16px;padding:15px;border-radius:14px;cursor:pointer}
+.err{color:var(--bad);font-size:13px;margin:0 2px 8px;display:none}
+#newc{display:none}
+</style></head>
+<body><div class="wrap">
+<h1>Hồ sơ công tác</h1>
+<div class="hint">Xong = đã gửi mail cho kế toán và kế toán đã duyệt. Bấm ô vuông để đánh dấu, rồi bấm Lưu.</div>
+
+<div class="seg" id="tabs"><button data-v="do" class="on">Chưa xong</button><button data-v="xong">Đã xong</button></div>
+<div id="list"></div>
+
+<button class="btn2" id="addBtn">+ Mở chuyến công tác</button>
+<div class="card" id="newc">
+  <div class="lb">Chuyến mới</div>
+  <div class="f"><span>Tên chuyến (địa bàn / đơn vị)</span><input id="ten" maxlength="60" placeholder="Ví dụ: Gia Lai"></div>
+  <div class="f"><span>Ngày đi (chuyến cũ thì chọn đúng ngày đi)</span><input id="ngay" type="date"></div>
+  <div class="err" id="errNew"></div>
+  <div class="acts"><button id="cancelNew">Huỷ</button><button id="okNew" style="background:var(--blue);color:#fff;border-color:var(--blue)">Mở chuyến</button></div>
+</div>
+</div>
+
+<div class="ft" id="ft"><div class="in"><div class="err" id="err"></div><button class="go" id="go">Lưu</button></div></div>
+
+<script>
+(function(){
+var tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
+var LB = {do:"Chưa gửi mail", cho:"Chờ kế toán duyệt", xong:"Xong"};
+var data = {t:"", cur:null, ds:[]}, tab = "do", ch = {};  // ch["id:gui"] = 0/1
+
+function b64dec(s){ s = s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length % 4) s += "=";
+  var bin = atob(s), bytes = new Uint8Array(bin.length); for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes); }
+(function(){ var m = location.hash.match(/[#&]d=([^&]+)/);
+  if (m) { try { var d = JSON.parse(b64dec(m[1])); if (d && Array.isArray(d.ds)) data = d; } catch(e){} } })();
+function el(t, a){ var e = document.createElement(t); if (a) for (var k in a) e[k] = a[k]; return e; }
+function dmy(s){ if (!s) return ""; var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+function val(t, f){ var k = t.id + ":" + f; return (k in ch) ? ch[k] : (t[f] ? 1 : 0); }
+function st(t){ return val(t,"gui") && val(t,"duyet") ? "xong" : (val(t,"gui") ? "cho" : "do"); }
+function send(o){ o.k = "hsct"; var s = JSON.stringify(o);
+  if (tg && tg.sendData) tg.sendData(s); else { var e = document.getElementById("err"); e.textContent = "Mở trong Telegram để gửi."; e.style.display = "block"; document.getElementById("ft").style.display = "block"; } }
+
+function toggle(t, f){
+  var cur = val(t, f), nv = cur ? 0 : 1, k = t.id + ":" + f;
+  if (f === "duyet" && nv && !val(t, "gui")) return;
+  if ((t[f] ? 1 : 0) === nv) delete ch[k]; else ch[k] = nv;
+  if (f === "gui" && !nv) { var kd = t.id + ":duyet"; if (t.duyet) ch[kd] = 0; else delete ch[kd]; }
+  draw(); }
+
+function stepRow(t, f, text){
+  var on = val(t, f), dis = f === "duyet" && !val(t, "gui");
+  var r = el("div", {className:"step" + (on ? " on" : "") + (dis ? " off" : "") + ((t.id + ":" + f) in ch ? " chg" : "")});
+  r.appendChild(el("div", {className:"box", textContent: on ? "✓" : ""}));
+  r.appendChild(el("div", {className:"tx", textContent:text}));
+  if (on && t[f] && !((t.id + ":" + f) in ch)) r.appendChild(el("div", {className:"dt", textContent:dmy(t[f])}));
+  r.onclick = function(){ if (!dis) toggle(t, f); };
+  return r; }
+
+function draw(){
+  var tabs = document.querySelectorAll("#tabs button"), nDo = 0, nX = 0;
+  data.ds.forEach(function(t){ if (st(t) === "xong") nX++; else nDo++; });
+  tabs[0].textContent = "Chưa xong (" + nDo + ")"; tabs[1].textContent = "Đã xong (" + nX + ")";
+  tabs.forEach(function(b){ b.className = b.dataset.v === tab ? "on" : ""; });
+  var box = document.getElementById("list"); box.innerHTML = "";
+  var rows = data.ds.filter(function(t){ return (st(t) === "xong") === (tab === "xong"); })
+    .sort(function(a, b){ return a.ngay < b.ngay ? 1 : -1; });
+  if (!rows.length) box.appendChild(el("div", {className:"empty", textContent: tab === "xong" ? "Chưa có chuyến nào xong." : "Không còn chuyến nào dang dở."}));
+  rows.forEach(function(t){
+    var c = el("div", {className:"trip" + (data.cur === t.id ? " cur" : "")});
+    var hd = el("div", {className:"hd"}), nm = el("div", {className:"nm"});
+    nm.appendChild(el("b", {textContent:t.ten}));
+    nm.appendChild(el("small", {textContent:"Đi " + dmy(t.ngay) + " · " + (t.n || 0) + " chứng từ"}));
+    hd.appendChild(nm); var s = st(t); hd.appendChild(el("span", {className:"chip " + s, textContent:LB[s]})); c.appendChild(hd);
+    if (data.cur === t.id) c.appendChild(el("span", {className:"gom", textContent:"Đang gom chứng từ"}));
+    if (t.ghi) c.appendChild(el("div", {className:"ghi", textContent:t.ghi}));
+    var steps = el("div", {className:"steps"});
+    steps.appendChild(stepRow(t, "gui", "Đã gửi mail cho kế toán"));
+    steps.appendChild(stepRow(t, "duyet", "Kế toán đã duyệt"));
+    c.appendChild(steps);
+    if (s !== "xong") {
+      var acts = el("div", {className:"acts"});
+      var g = el("button", {textContent: data.cur === t.id ? "Ngừng gom" : "Gom chứng từ vào đây"});
+      g.onclick = function(){ send(data.cur === t.id ? {a:"ngung"} : {a:"chon", id:t.id}); };
+      var k = el("button", {textContent:"Kiểm còn thiếu"});
+      k.onclick = function(){ send({a:"kiem", id:t.id}); };
+      acts.appendChild(g); acts.appendChild(k); c.appendChild(acts); }
+    box.appendChild(c); });
+  var n = Object.keys(ch).length, ft = document.getElementById("ft");
+  ft.style.display = n ? "block" : "none";
+  document.getElementById("go").textContent = "Lưu " + n + " thay đổi"; }
+
+document.querySelectorAll("#tabs button").forEach(function(b){ b.onclick = function(){ tab = b.dataset.v; draw(); }; });
+document.getElementById("go").onclick = function(){
+  var list = Object.keys(ch).map(function(k){ var p = k.split(":"); return [parseInt(p[0], 10), p[1], ch[k]]; });
+  if (list.length) send({a:"luu", ch:list}); };
+var newc = document.getElementById("newc"), addBtn = document.getElementById("addBtn");
+addBtn.onclick = function(){ newc.style.display = "block"; addBtn.style.display = "none";
+  document.getElementById("ngay").value = data.t || new Date().toISOString().slice(0, 10); document.getElementById("ten").focus(); };
+document.getElementById("cancelNew").onclick = function(){ newc.style.display = "none"; addBtn.style.display = "block"; };
+document.getElementById("okNew").onclick = function(){
+  var ten = document.getElementById("ten").value.trim(), ngay = document.getElementById("ngay").value, e = document.getElementById("errNew");
+  if (!ten) { e.textContent = "Anh ghi tên chuyến giúp em."; e.style.display = "block"; return; }
+  send({a:"mo", ten:ten, ngay:ngay}); };
+draw();
+})();
+</script>
+</body></html>
