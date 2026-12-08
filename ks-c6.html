@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Phiếu khảo sát</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--navy:#14284b;--ink:#17212b;--sub:#707a86;--line:#eef1f4;--bg:#f3f5f8;--ok:#1f8a6a;--wait:#b7791f;--bad:#c0472f;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:12px 12px calc(24px + var(--safe))}
+#app{max-width:640px;margin:0 auto}
+.back{display:flex;align-items:center;gap:6px;color:var(--navy);font-weight:600;font-size:15px;margin:2px 2px 12px;cursor:pointer;width:max-content;max-width:100%}
+.back svg{width:18px;height:18px;flex:none}
+.hero{background:linear-gradient(120deg,#14284b,#1d3a6b 55%,#2a6b74);color:#fff;border-radius:18px;padding:15px 16px;margin-bottom:4px}
+.hero small{font-size:10px;letter-spacing:.14em;opacity:.75;text-transform:uppercase}.hero b{display:block;font-size:19px;margin:3px 0 0;overflow-wrap:anywhere}
+.st{display:flex;background:rgba(255,255,255,.1);border-radius:12px;margin-top:10px}
+.st div{flex:1;padding:8px 10px;font-size:11.5px;opacity:.95;min-width:0}.st div+div{border-left:1px solid rgba(255,255,255,.15)}
+.st i{display:block;font-style:normal;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a94a3;display:flex;align-items:center;gap:8px;margin:15px 4px 7px;white-space:nowrap}
+.sec:after{content:"";flex:1;height:1px;background:#dde2e8}
+.card{background:#fff;border-radius:15px;box-shadow:0 1px 2px rgba(20,40,75,.05);overflow:hidden}
+.row{display:flex;align-items:center;gap:11px;padding:10px 12px;position:relative;min-height:51px}
+.row.tap{cursor:pointer}.row.tap:active{background:#f6f8fb}
+.row+.row:before{content:"";position:absolute;left:53px;right:0;top:0;height:1px;background:var(--line)}
+.ico{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;background:#eef2f7;color:var(--navy);flex:none;font-size:14px;font-weight:700}
+.tx{flex:1;min-width:0}.tx div{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx small{font-size:11px;color:var(--sub);display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.val{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}.val.e{color:#a9b1bb}
+.chev{color:#b9c0c9;font-size:18px;line-height:1;flex:none}
+.chip{font-size:10.5px;border-radius:10px;padding:2px 8px;white-space:nowrap;flex:none}
+.c-ok{color:var(--ok);background:#e4f3ed}.c-wait{color:var(--wait);background:#fbf1de}.c-gen{color:#6b5b4e;background:#f1ece6}.c-no{color:#8a94a3;background:#eef1f4}
+.add .ico{background:#e8eef8}.add .tx div{color:var(--navy)}
+.del .tx div{color:var(--bad)}.del .ico{background:#fbeceb;color:var(--bad)}
+.sw{width:36px;height:21px;border-radius:11px;background:#d9dee5;position:relative;flex:none;transition:background .15s}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s}
+.sw.on{background:var(--navy)}.sw.on:after{left:17px}
+.foot{display:block;width:100%;border:0;margin-top:14px;background:var(--navy);color:#fff;text-align:center;font:inherit;font-weight:700;font-size:15px;padding:13px;border-radius:14px;cursor:pointer}
+.foot:disabled{opacity:.5}
+.note{font-size:11.5px;color:var(--sub);margin:7px 6px 0;line-height:1.45}
+.link{color:var(--navy);font-weight:600;text-decoration:underline;cursor:pointer}
+.err{display:none;background:#fbeceb;color:var(--bad);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px}
+/* o nhap */
+.ov{position:fixed;inset:0;background:rgba(20,40,75,.35);z-index:10;display:flex;justify-content:center;align-items:flex-start;padding:12px;overflow:auto}
+.sheet{position:relative;background:#fff;border-radius:18px;padding:16px;width:100%;max-width:520px;box-shadow:0 10px 30px rgba(20,40,75,.2)}
+.sheet h3{font-size:17px;color:var(--navy);margin-bottom:2px;padding-right:30px}.sheet p{font-size:11.5px;color:var(--sub);margin-bottom:6px}
+.sheet .x{position:absolute;top:10px;right:12px;color:#a9b1bb;font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
+.box{display:flex;align-items:center;border:1.5px solid var(--navy);border-radius:12px;padding:0 14px;margin-top:8px}
+.box input,.box textarea{flex:1;border:0;outline:none;font:inherit;font-size:19px;font-weight:600;color:var(--ink);padding:11px 0;background:none;min-width:0}
+.box textarea{font-size:15px;font-weight:400;min-height:96px;resize:vertical;line-height:1.45}
+.box span{margin-left:10px;font-size:13px;color:var(--sub);white-space:nowrap}
+.lab{font-size:11.5px;color:var(--sub);margin:10px 2px -2px}
+.mode{font-size:12px;margin:9px 2px 0}
+.opt{display:flex;flex-direction:column;margin-top:4px}
+.opt div{padding:15px 4px;border-top:1px solid var(--line);font-size:16.5px;line-height:1.3;display:flex;justify-content:space-between;gap:10px;cursor:pointer}
+.opt div:first-child{border-top:0}.opt div.on{color:var(--navy);font-weight:700}.opt div.on:after{content:"✓"}
+.opt div.clr{color:var(--sub)}
+.card+.card{margin-top:12px}
+.quick{padding:12px 16px 10px}.quick textarea{display:block;width:100%;min-height:118px;border:0;outline:none;resize:none;background:none;font:inherit;font-size:16px;line-height:1.5;color:var(--ink)}
+.quick small{display:block;font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.btns{display:flex;gap:8px;margin-top:14px}.btns .foot{margin:0}.btns .foot.s{flex:.55;background:#eef1f4;color:var(--bad)}
+</style>
+</head><body>
+<div id="app"></div>
+<script>
+(function(){
+var tg = window.Telegram && window.Telegram.WebApp;
+var KEY = "bfresh_ks2", KEY_ANH = "bfresh_ks2_anh", PEND = "bfresh_cho_gui";
+// anh chot 08/12: nhieu phieu dang lam tren may (DSK: {pid: phieu}), cong phieu da luu o may tram (TRAM, Menu ghi vao)
+var DSK = "bfresh_ks_ds", TRAMK = "bfresh_ks_tram", DS_MAX = 12;
+var GO_P = (location.hash.match(/[#&]p=([a-z0-9]{4,16})(&|$)/) || [])[1], GO_S = (location.hash.match(/[#&]s=([a-z0-9]{2,16})(&|$)/) || [])[1];
+var OPEN = /[#&]o=1(&|$)/.test(location.hash);  // bot mo dung phieu anh chon trong danh sach
+// mo tu Menu (#m=1&u=<bot>): khong gui thang duoc (Telegram chi cho nut duoi khung chat), Luu = giu phieu + nut Gui phieu
+var MENU = /[#&]m=1(&|$)/.test(location.hash), BOT = (location.hash.match(/[#&]u=([A-Za-z0-9_]{5,32})(&|$)/) || [])[1] || "";
+var GUI = /[#&]gui=1(&|$)/.test(location.hash);
+var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg>';
+
+// ---- danh muc o ghi (khoa ngan; bot co ban sao nhan o khao_sat.py, test kiem hai ben khop) ----
+var STT = ["Chạy tốt","Ồn, rung","Nóng","Rò rỉ","Yếu, giảm lưu lượng","Hỏng, đang dừng"];
+var CC = ["Liên tục","Luân phiên các máy","Hẹn giờ chạy – nghỉ","Phao tự động","Biến tần","Bật tay khi cần"];
+var F = {
+  dv:{l:"Đơn vị / công trình",t:"t",m:120,i:"⌂"},
+  dc:{l:"Địa chỉ",t:"t",m:120,i:"⌖"},
+  nk:{l:"Ngày khảo sát",t:"t",m:20,i:"▣",d:"Ngày/tháng/năm."},
+  gio:{l:"Giờ bắt đầu",t:"t",m:10,i:"◷"},
+  ht:{l:"Hình thức",t:"s",o:["Khảo sát trực tiếp tại hiện trường","Tiếp nhận thông tin, chưa đến hiện trường"],i:"◉"},
+  md:{l:"Mục đích",t:"s",o:["Khảo sát lập phương án","Kiểm tra sự cố","Theo dõi định kỳ","Nghiệm thu, bàn giao"],i:"◎"},
+  gc:{l:"Ghi chú khác",t:"a",m:400,i:"✎",d:"Điều gì không có ô để ghi thì anh ghi ở đây, theo cách của anh."},
+  ng:{l:"Loại nước thải",t:"s",o:["Sinh hoạt (resort, khách sạn)","Trung tâm thương mại","Chung cư, khu dân cư","Bệnh viện","Chăn nuôi heo","Chế biến thực phẩm","Công nghiệp khác"],i:"≋"},
+  cn:{l:"Công nghệ",t:"s",o:["AO","AAO","MBBR","SBR","MBR","Biogas + AO","Kỵ khí UASB + AO"],i:"⚙"},
+  qc:{l:"Quy chuẩn xả",t:"s",o:["Cột A, QCVN 14:2008/BTNMT","Cột B, QCVN 14:2008/BTNMT","Cột B, QCVN 62-MT:2016/BTNMT","Cột A, QCVN 40:2011/BTNMT","Cột B, QCVN 40:2011/BTNMT","Tiêu chuẩn đấu nối"],i:"§"},
+  vh:{l:"Vận hành",t:"s",o:["Khách tự vận hành","Thuê đơn vị vận hành"],i:"☺"},
+  qtk:{l:"Lưu lượng thiết kế",t:"n",u:"m³/ngày",i:"Q"},
+  qtt:{l:"Lưu lượng thực tế",t:"n",u:"m³/ngày",i:"Q"},
+  qd:{l:"Q thực tế lấy từ",t:"s",o:["Đồng hồ lưu lượng","Ước theo giờ chạy bơm","Ước theo nước cấp","Khách cung cấp"],i:"?"},
+  gv:{l:"Giờ hệ thống chạy",t:"n",u:"giờ/ngày",i:"◷"},
+  vd:{l:"Vấn đề đang gặp",t:"a",m:400,i:"!"},
+  yc:{l:"Yêu cầu của khách",t:"a",m:400,i:"➜"},
+  lm:{l:"Mẫu đã lấy",t:"t",m:160,i:"⚲",d:"Lấy ở đâu, mấy mẫu."},
+  hcg:{l:"Ghi chú khác",t:"a",m:400,i:"✎",d:"Điều gì không có ô để ghi thì anh ghi ở đây, theo cách của anh."},
+  gcc:{l:"Ghi chú chung",t:"a",m:600,i:"✎",d:"Ghi tự do, theo cách của anh."},
+  // be
+  gn:{l:"Ghi nhanh",t:"a",m:600,i:"✎"},
+  n:{l:"Tên bể",t:"t",m:40,i:"✎"},
+  tt:{l:"Thể tích",t:"n",u:"m³",i:"▭"},
+  kt:{l:"Kích thước dài × rộng × sâu",t:"t",m:40,u:"m",i:"↔"},
+  mn:{l:"Màu nước",t:"s",o:["Trong","Hơi đục","Đục","Nâu","Đen","Xanh rêu"],i:"◐"},
+  mb:{l:"Màu bùn",t:"s",o:["Nâu vàng","Nâu sẫm","Đen","Trắng xám"],i:"◑"},
+  mui:{l:"Mùi",t:"s",o:["Không mùi","Mùi nhẹ","Hôi","Hắc, thối"],i:"~"},
+  sv:{l:"SV30",t:"n",u:"mL/L",i:"⧗",d:"Thể tích bùn lắng sau 30 phút trong ống 1 lít."},
+  bong:{l:"Bông bùn, lắng sau 30 phút",t:"s",o:["Bông to, lắng nhanh, nước trong","Bông nhỏ, lắng chậm","Lơ lửng, không lắng","Bùn phân tán, nước đục"],i:"⁂"},
+  "do":{l:"DO",t:"n",u:"mg/L",i:"O₂"},
+  ph:{l:"pH",t:"n",u:"",i:"pH"},
+  nd:{l:"Nhiệt độ nước",t:"n",u:"°C",i:"°"},
+  bm:{l:"Mỹ quan bề mặt",t:"s",o:["Sạch","Bọt trắng ít","Bọt trắng nhiều","Bọt nâu dày","Váng, bùn nổi","Mỡ nổi"],i:"≈"},
+  bn:{l:"Bùn nổi",t:"s",o:["Không","Ít, rải rác","Nhiều, thành mảng"],i:"⌇"},
+  nsl:{l:"Nước sau lắng",t:"s",o:["Trong","Hơi đục","Đục","Bùn trôi theo nước"],i:"◌"},
+  cb:{l:"Chiều cao lớp bùn đáy",t:"n",u:"m",i:"▁"},
+  muc:{l:"Mực nước",t:"s",o:["Thấp","Trung bình","Đầy","Tràn"],i:"▤"},
+  rac:{l:"Rác, mỡ",t:"s",o:["Không có","Ít","Nhiều","Đóng váng dày"],i:"⌘"},
+  clo:{l:"Clo dư",t:"n",u:"mg/L",i:"Cl"},
+  gcb:{l:"Ghi chú bể này",t:"a",m:400,i:"✎",d:"Điều gì không có ô để ghi thì anh ghi ở đây, theo cách của anh."},
+  // thiet bi
+  so:{l:"Số máy đang chạy",t:"n",u:"máy",i:"#"},
+  dp:{l:"Số máy dự phòng",t:"n",u:"máy",i:"#"},
+  q:{l:"Lưu lượng mỗi máy (nhãn)",t:"n",u:"m³/h",i:"⇢"},
+  qk:{l:"Lưu lượng khí mỗi máy (nhãn)",t:"n",u:"m³/phút",i:"⇢"},
+  kw:{l:"Công suất mỗi máy",t:"n",u:"kW",i:"ϟ"},
+  cc:{l:"Cách chạy",t:"s",o:CC,i:"◷"},
+  gio2:{l:"Giờ chạy",t:"n",u:"giờ/ngày",i:"⏱"},
+  tt2:{l:"Tình trạng",t:"s",o:STT,i:"!"},
+  dang:{l:"Dạng phân phối khí",t:"s",o:["Đĩa khí tinh","Ống khí tinh","Ống đục lỗ (khí thô)","Đầu phun khí"],i:"⁘"},
+  co:{l:"Cỡ đĩa / ống",t:"s",o:["Đĩa D270","Đĩa D215","Đĩa D300","Ống dài 0,5 m","Ống dài 1 m"],i:"⌀"},
+  sl:{l:"Tổng số đĩa / ống",t:"n",u:"cái",i:"#"},
+  hu:{l:"Số đĩa / ống bục, tắc",t:"n",u:"cái",i:"✕"},
+  bt:{l:"Bố trí",t:"s",o:["Phủ đều đáy bể","Dồn một phía","Hai bên thành bể","Theo dãy giữa bể"],i:"▦"},
+  sui:{l:"Mặt bể sủi",t:"s",o:["Sủi đều","Không đều","Có vùng chết không sủi","Sủi mạnh cục bộ (bục đĩa)"],i:"≈"},
+  lk:{l:"Loại máy khuấy",t:"s",o:["Khuấy chìm","Khuấy trục đứng","Khuấy bằng khí"],i:"✣"},
+  lth:{l:"Loại tuần hoàn",t:"s",o:["Bùn từ bể lắng về","Nước từ hiếu khí về thiếu khí (nội tuần hoàn)"],i:"↻"},
+  tu:{l:"Từ bể → về bể",t:"t",m:60,i:"→"},
+  cx:{l:"Cách xả bùn",t:"s",o:["Bơm","Van tay","Airlift","Chưa xả bùn"],i:"⇩"},
+  tx:{l:"Tần suất xả (theo vận hành)",t:"t",m:60,i:"◷",d:"Ghi đúng như bên vận hành đang làm."},
+  ve:{l:"Bùn xả về",t:"s",o:["Bể chứa bùn","Máy ép bùn","Sân phơi bùn","Thuê xe hút"],i:"→"},
+  gtl:{l:"Loại giá thể",t:"s",o:["Giá thể di động (MBBR)","Giá thể cố định, bện sợi","Giá thể tổ ong"],i:"▦"},
+  gtp:{l:"Tỷ lệ giá thể",t:"n",u:"% thể tích",i:"%"},
+  hc:{l:"Hóa chất định lượng",t:"t",m:60,i:"⚗"},
+  ql:{l:"Lưu lượng bơm định lượng",t:"n",u:"L/h",i:"⇢"},
+  llr:{l:"Loại",t:"s",o:["Song chắn rác thủ công","Lược rác tự động","Rổ chắn rác"],i:"≡"},
+  lme:{l:"Loại máy ép",t:"s",o:["Ép băng tải","Ép khung bản","Ép trục vít","Túi lọc bùn"],i:"▤"},
+  mtn:{l:"Máng thu nước",t:"s",o:["Thu đều","Lệch, thu không đều","Tắc, bám bẩn","Tràn"],i:"⌒"},
+  llc:{l:"Loại bồn lọc",t:"s",o:["Lọc áp lực (cát, than)","Lọc trọng lực","Lọc túi"],i:"◎"},
+  lkt:{l:"Cách khử trùng",t:"s",o:["Châm clo lỏng","Viên clo","Đèn UV"],i:"✚"},
+  // bien ban
+  hm:{l:"Hạng mục",t:"t",m:80,i:"▤"},
+  nlb:{l:"Ngày lập biên bản",t:"t",m:20,i:"▣",d:"Để trống thì lấy ngày khảo sát."},
+  noi:{l:"Lập tại",t:"t",m:60,i:"⌖"},
+  bc:{l:"Báo cáo đính kèm (nếu có)",t:"t",m:120,i:"⎙"},
+  tiep:{l:"Bước tiếp theo đã thống nhất",t:"a",m:300,i:"➜"}
+};
+var E = {
+  bom:{l:"Bơm",i:"⇢",f:["so","dp","q","kw","cc","gio2","tt2"]},
+  mtk:{l:"Máy thổi khí",i:"✣",f:["so","dp","qk","kw","cc","gio2","tt2"]},
+  ppk:{l:"Phân phối khí",i:"⁘",f:["dang","co","sl","hu","bt","sui","tt2"]},
+  mk:{l:"Máy khuấy",i:"✣",f:["lk","so","kw","cc","gio2","tt2"]},
+  thb:{l:"Tuần hoàn",i:"↻",f:["lth","tu","so","dp","q","kw","cc","gio2","tt2"]},
+  xb:{l:"Xả bùn dư",i:"⇩",f:["cx","tx","ve","tt2"]},
+  gt:{l:"Giá thể",i:"▦",f:["gtl","gtp","tt2"]},
+  dl:{l:"Định lượng hóa chất",i:"⚗",f:["hc","ql","cc","tt2"]},
+  lr:{l:"Song chắn, lược rác",i:"≡",f:["llr","tt2"]},
+  me:{l:"Máy ép bùn",i:"▤",f:["lme","gio2","tt2"]},
+  mt:{l:"Máng thu nước",i:"⌒",f:["mtn"]},
+  loc:{l:"Bồn lọc",i:"◎",f:["llc","tt2"]},
+  ktr:{l:"Khử trùng",i:"✚",f:["lkt","hc","ql","tt2"]}
+};
+var BIO = ["mn","mb","mui","sv","bong","do","ph","nd","bm","bn"];
+var T = {
+  gom:{l:"Hố gom",o:["muc","mui","rac","mn"],e:["lr","bom"],k:["muc","mui","rac"],ke:["bom"]},
+  tm:{l:"Bể tách mỡ",o:["rac","mui","mn"],e:["bom"],k:["rac","mui"],ke:["bom"]},
+  dh:{l:"Bể điều hòa",o:["mn","mui","muc","bm","ph"],e:["lr","ppk","mtk","mk","bom"],k:["mn","mui","bm"],ke:["mtk","bom"]},
+  kk:{l:"Bể kỵ khí",o:["mn","mui","bm","ph","nd"],e:["mk","bom"],k:["mn","mui","bm"],ke:["mk","bom"]},
+  tk:{l:"Bể thiếu khí",o:["mn","mb","mui","bm","do","ph"],e:["mk","thb","ppk"],k:["mn","mui","bm"],ke:["mk","thb"]},
+  hk:{l:"Bể hiếu khí",o:BIO,e:["ppk","mtk","thb","gt","dl"],k:["mn","sv","bm"],ke:["mtk","ppk"]},
+  sbr:{l:"Bể SBR",o:BIO,e:["ppk","mtk","bom","xb","dl"],k:["mn","sv","bm"],ke:["mtk","bom"]},
+  mbr:{l:"Bể MBR",o:BIO,e:["ppk","mtk","bom","thb"],k:["mn","sv","bm"],ke:["mtk","bom"]},
+  lg:{l:"Bể lắng",o:["nsl","bn","bm","cb","mn"],e:["thb","xb","mt"],k:["nsl","bn","bm"],ke:["thb","xb"]},
+  loc:{l:"Bồn / bể lọc",o:["mn"],e:["loc","bom"],k:["mn"],ke:["loc"]},
+  kt:{l:"Bể khử trùng",o:["mn","clo"],e:["ktr","dl"],k:["mn","clo"],ke:["ktr"]},
+  cb:{l:"Bể chứa bùn",o:["cb","mui"],e:["bom","me","ppk"],k:["cb","mui"],ke:["bom","me"]},
+  khac:{l:"Bể khác",o:["mn","mui","bm"],e:["bom","mtk","ppk","mk","dl"],k:["mn","mui","bm"],ke:["bom"]}
+};
+var PEOPLE = [{l:"Họ tên",m:60},{l:"Bộ phận / chức vụ",m:60}];
+var CHEM = [{l:"Tên sản phẩm",m:60},{l:"Liều, cách dùng",m:80},{l:"Thời gian dùng",m:60}];
+
+var st, A = {}, stack = [{s:"list"}, {s:"main"}], ov = null;
+function $(id){ return document.getElementById(id); }
+function h(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function today(){ var d = new Date(); return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear(); }
+function rid(){ var s = ""; while (s.length < 8) s += Math.random().toString(36).slice(2); return s.slice(0, 8); }
+function blank(){ return {k:"ks", pid:rid(), u:0, bb:false, g:{nk:today(), ht:F.ht.o[0]}, kh:[], bf:[["LÊ HOÀNG LÂM","Kỹ thuật"]],
+  h:{}, be:[], hc:[], gcc:"", b:{hm:"Hệ thống xử lý nước thải"}}; }
+function obj(v){ return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
+function rows(v, n){ return (Array.isArray(v) ? v : []).filter(Array.isArray).slice(0, 10).map(function(r){
+  var o = []; for (var i = 0; i < n; i++) o.push(r[i] == null ? "" : String(r[i])); return o; }); }
+function norm(d){
+  var b = blank(); if (!d || typeof d !== "object") return b;
+  if (/^[a-z0-9]{4,16}$/.test(d.pid || "")) b.pid = d.pid;
+  b.u = +d.u || 0; b.bb = d.bb === true;
+  b.g = obj(d.g); if (!b.g.nk) b.g.nk = today();
+  b.h = obj(d.h); b.b = obj(d.b); if (!b.b.hm) b.b.hm = "Hệ thống xử lý nước thải";
+  if (Array.isArray(d.kh)) b.kh = rows(d.kh, 2); if (Array.isArray(d.bf)) b.bf = rows(d.bf, 2);
+  b.hc = rows(d.hc, 3); b.gcc = typeof d.gcc === "string" ? d.gcc : "";
+  b.be = (Array.isArray(d.be) ? d.be : []).filter(function(x){ return x && T[x.t]; }).slice(0, 15).map(function(x){
+    var e = obj(x.e), ee = {}; for (var k in e) if (E[k]) ee[k] = obj(e[k]);
+    return {i:/^[a-z0-9]{2,12}$/.test(x.i || "") ? x.i : rid().slice(0, 5), t:x.t, n:String(x.n || T[x.t].l), f:obj(x.f), e:ee,
+            x:(Array.isArray(x.x) ? x.x : []).filter(function(k){ return E[k]; })}; });
+  return b; }
+function save(){ st.u = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} dsPut(st); }
+function dsAll(){ var o = null; try { o = JSON.parse(localStorage.getItem(DSK)); } catch(e){} return o && typeof o === "object" && !Array.isArray(o) ? o : {}; }
+function dsSet(o){ try { localStorage.setItem(DSK, JSON.stringify(o)); } catch(e){} }
+function blankish(d){
+  var g = d.g || {}, gk = Object.keys(g).filter(function(k){ return k !== "nk" && k !== "ht" && filled(g[k]); });
+  return !gk.length && !(d.kh && d.kh.length) && !(d.be && d.be.length) && !(d.hc && d.hc.length) && !filled(d.gcc)
+    && !Object.keys(d.h || {}).some(function(k){ return filled(d.h[k]); }); }
+function dsPut(d){ if (!d || blankish(d)) return; var o = dsAll(); o[d.pid] = d;
+  var ks = Object.keys(o).sort(function(a, b){ return (+o[b].u || 0) - (+o[a].u || 0); });
+  ks.slice(DS_MAX).forEach(function(k){ delete o[k]; }); dsSet(o); }
+function dsDel(pid){ var o = dsAll(); delete o[pid]; dsSet(o); }
+function tramList(){ var t = null; try { t = JSON.parse(localStorage.getItem(TRAMK)); } catch(e){}
+  return (Array.isArray(t) ? t : []).filter(function(r){ return Array.isArray(r) && /^[a-z0-9]{4,16}$/.test(r[0] || ""); }); }
+
+// ---- hien gia tri ----
+function filled(v){ return v != null && String(v).trim() !== ""; }
+function isNum(v){ return /^-?\d+([.,]\d+)?$/.test(String(v).trim()); }
+function num(v){ return isNum(v) ? parseFloat(String(v).trim().replace(",", ".")) : NaN; }
+function fmt(def, v){ if (!filled(v)) return ""; v = String(v).trim(); return def.u && isNum(v) ? v + " " + def.u : v; }
+function nPhotos(sid){ return +A[sid] || 0; }
+function allPhotos(){ var n = 0; for (var k in A) n += +A[k] || 0; return n; }
+
+// ---- dong ----
+function row(ico, title, small, right, on, cls){
+  var r = h("div", "row" + (on ? " tap" : "") + (cls ? " " + cls : ""));
+  r.appendChild(h("span", "ico", ico));
+  var tx = h("span", "tx"); tx.appendChild(h("div", null, title)); if (small) tx.appendChild(h("small", null, small)); r.appendChild(tx);
+  if (right) r.appendChild(right);
+  if (on) { r.appendChild(h("span", "chev", "›")); r.onclick = on; }
+  return r; }
+function val(text){ return h("span", "val" + (text ? "" : " e"), text || "Chưa ghi"); }
+function chip(text, c){ return h("span", "chip " + c, text); }
+function fieldRow(o, k, after, key){
+  var def = F[key || k], v = fmt(def, o[k]);
+  function on(){ edit(def, o[k], function(x){ o[k] = x; if (after) after(); }); }
+  if (def.t === "a") return row(def.i, def.l, v || null, v ? null : val(""), on);
+  return row(def.i, def.l, null, val(v), on); }
+function card(){ return h("div", "card"); }
+function sec(t){ return h("div", "sec", t); }
+function hero(small, big, stats){
+  var e = h("div", "hero"); e.appendChild(h("small", null, small)); e.appendChild(h("b", null, big));
+  if (stats && stats.length) { var s = h("div", "st"); stats.forEach(function(x){ var d = h("div"); d.appendChild(h("i", null, x[0])); d.appendChild(document.createTextNode(x[1])); s.appendChild(d); }); e.appendChild(s); }
+  return e; }
+function backLink(text){ var b = h("div", "back"); b.innerHTML = BACK; b.appendChild(document.createTextNode(text)); b.onclick = pop; return b; }
+
+// ---- dieu huong ----
+function push(s){ stack[stack.length - 1].y = window.scrollY; stack.push(s); render(); window.scrollTo(0, 0); }
+function pop(){ if (ov) return closeSheet(); if (stack.length < 2) { if (MENU) history.back(); return; } stack.pop(); render(); window.scrollTo(0, stack[stack.length - 1].y || 0); }
+function render(){
+  var app = $("app"); app.innerHTML = ""; var s = stack[stack.length - 1];
+  ({list:vList, main:vMain, gen:vGen, sys:vSys, tank:vTank, eq:vEq, chem:vChem})[s.s](app, s);
+  if (tg && tg.BackButton) { if (stack.length > 1 || MENU) tg.BackButton.show(); else tg.BackButton.hide(); } }
+function changed(){ save(); render(); }
+
+// ---- trang thai ----
+function genState(){ var g = st.g; if (filled(g.dv) && filled(g.nk) && (st.kh.length || st.bf.length)) return 2; return filled(g.dv) ? 1 : 0; }
+function sysState(){ var n = ["ng","cn","qtt","qc"].filter(function(k){ return filled(st.h[k]); }).length; return n === 4 ? 2 : n ? 1 : 0; }
+function eqOn(b, k){ var e = b.e[k]; if (!e) return null; if (e.on === 0) return false;
+  for (var x in e) if (x !== "on" && filled(e[x])) return true; return e.on === 1 ? true : null; }
+function tankEq(b){ return T[b.t].e.concat(b.x.filter(function(k){ return T[b.t].e.indexOf(k) < 0; })); }
+function tankState(b){
+  var o = T[b.t].o.filter(function(k){ return filled(b.f[k]); }).length;
+  var e = tankEq(b).filter(function(k){ return eqOn(b, k) !== null; }).length;
+  var gn = filled(b.f.gn);
+  if (gn || (filled(b.f.tt) && o >= 2 && e >= 1)) return 2;
+  return (o || e || gn || filled(b.f.tt) || filled(b.f.gcb)) ? 1 : 0; }
+function stateChip(n){ return n === 2 ? chip("Đã ghi", "c-ok") : n === 1 ? chip("Còn thiếu", "c-wait") : null; }
+function tankSmall(b){
+  var p = [], c = nPhotos(b.i);
+  if (filled(b.f.tt)) p.push(fmt(F.tt, b.f.tt));
+  if (filled(b.f.sv)) p.push("SV30 " + b.f.sv); else if (filled(b.f["do"])) p.push("DO " + b.f["do"]);
+  if (c) p.push("📷 " + c + " ảnh");
+  return p.join(" · ") || "Chưa ghi"; }
+function recycle(e){ // tuan hoan: m3/ngay va % so voi Q thuc te (em tinh, noi bo)
+  var q = num(e.q), so = filled(e.so) ? num(e.so) : 1, g = num(e.gio2);
+  if (isNaN(g) && e.cc === "Liên tục") g = 24;
+  if (isNaN(q) || isNaN(so) || isNaN(g)) return null;
+  var m3 = q * so * g, Q = num(st.h.qtt);
+  return {m3:Math.round(m3), pct:isNaN(Q) || Q <= 0 ? null : Math.round(m3 / Q * 100)}; }
+
+// ---- man hinh ----
+function vMain(app){
+  var dv = st.g.dv, done = st.be.filter(function(b){ return tankState(b) === 2; }).length;
+  app.appendChild(backLink("Phiếu đang làm"));
+  app.appendChild(hero("Phiếu khảo sát", filled(dv) ? dv : "Phiếu mới", [[String(st.be.length), "bể"], [String(done), "bể đã ghi"], [String(allPhotos()), "ảnh"]]));
+  app.appendChild(sec("Thông tin chung"));
+  var c = card(), people = st.kh.length + st.bf.length;
+  c.appendChild(row("⌂", "Khách · ngày · người làm việc", [st.g.nk, people ? people + " người" : ""].filter(Boolean).join(" · "), stateChip(genState()), function(){ push({s:"gen"}); }));
+  var hs = [st.h.cn, filled(st.h.qtt) ? "Q thực tế " + fmt(F.qtt, st.h.qtt) : ""].filter(Boolean).join(" · ");
+  c.appendChild(row("≋", "Hệ thống", hs || "Công nghệ, lưu lượng, quy chuẩn", stateChip(sysState()), function(){ push({s:"sys"}); }));
+  app.appendChild(c);
+  app.appendChild(sec("Các bể · theo đường nước"));
+  c = card();
+  st.be.forEach(function(b, i){ c.appendChild(row(String(i + 1), b.n, tankSmall(b), stateChip(tankState(b)), function(){ push({s:"tank", i:i}); })); });
+  if (st.be.length < 15) c.appendChild(row("＋", "Thêm bể", "Chọn loại bể trong danh sách", null, addTank, "add"));
+  app.appendChild(c);
+  app.appendChild(sec("Cuối phiếu"));
+  c = card();
+  c.appendChild(row("⚗", "Hóa chất · vi sinh đã dùng", st.hc.length ? st.hc.map(function(r){ return r[0]; }).filter(Boolean).join(", ") : "Chưa ghi", null, function(){ push({s:"chem"}); }));
+  c.appendChild(fieldRow(st, "gcc", changed));
+  var bbr = row("▤", "Xuất biên bản xác nhận thực trạng", st.bb ? "Em dựng theo mẫu biên bản của anh" : "Bật khi cần gửi khách ký", h("span", "sw" + (st.bb ? " on" : "")), null);
+  bbr.className += " tap"; bbr.onclick = function(){ st.bb = !st.bb; changed(); }; c.appendChild(bbr);
+  if (st.bb) ["hm","nlb","noi","bc","tiep"].forEach(function(k){ c.appendChild(fieldRow(st.b, k, changed)); });
+  app.appendChild(c);
+  var err = h("div", "err"); err.id = "err"; app.appendChild(err);
+  var go = h("button", "foot", st.bb ? "Lưu phiếu · dựng biên bản" : "Lưu phiếu"); go.id = "go"; go.onclick = submit; app.appendChild(go);
+  var n = h("div", "note", "Bấm Lưu, em lưu phiếu và ảnh vào hồ sơ dự án để làm phương án. Lưu lại lần sau là cập nhật đúng thư mục đó. ");
+  var nw = h("span", "link", "Bỏ phiếu này khỏi máy"); nw.onclick = drop; n.appendChild(nw); app.appendChild(n); }
+
+// ---- danh sach phieu dang lam ----
+function photoCount(d){ var n = 0, a = null; try { a = JSON.parse(localStorage.getItem(KEY_ANH)); } catch(e){}
+  if (a && a.p === d.pid && a.n) for (var k in a.n) n += +a.n[k] || 0;
+  var r = tramList().filter(function(x){ return x[0] === d.pid; })[0];  // so anh may tram dem (Menu ghi vao)
+  return Math.max(n, r ? +r[4] || 0 : 0); }
+function vList(app){
+  if (MENU) app.appendChild(backLink("Menu"));
+  var o = dsAll(), pids = Object.keys(o).sort(function(a, b){ return (+o[b].u || 0) - (+o[a].u || 0); });
+  var tram = tramList().filter(function(r){ return !o[r[0]]; });
+  app.appendChild(hero("Phiếu khảo sát", "Phiếu đang làm", [[String(pids.length), "trên máy này"], [String(tram.length), "chỉ có ở máy trạm"]]));
+  app.appendChild(sec("Khách mới"));
+  var c = card();
+  c.appendChild(row("＋", "Phiếu mới", "Khách khác: phiếu đang ghi vẫn giữ trong danh sách", null, newPhieu, "add"));
+  app.appendChild(c);
+  if (pids.length) {
+    app.appendChild(sec("Trên máy này · bấm để ghi tiếp")); c = card();
+    pids.forEach(function(pid){ var d = norm(o[pid]), nb = d.be.length, na = photoCount(d);
+      var small = [d.g.nk, nb ? nb + " bể" : "", na ? na + " ảnh" : ""].filter(Boolean).join(" · ");
+      c.appendChild(row("⌂", filled(d.g.dv) ? d.g.dv : d.kh.length && filled(d.kh[0][0]) ? "Khách: " + d.kh[0][0] : "(chưa ghi tên khách)", small, pid === st.pid ? chip("Đang mở", "c-gen") : null, function(){ openPhieu(pid); })); });
+    app.appendChild(c); }
+  if (tram.length) {
+    app.appendChild(sec("Đã lưu ở máy trạm")); c = card();
+    tram.forEach(function(r){
+      var small = [r[2], +r[3] ? r[3] + " bể" : "", +r[4] ? r[4] + " ảnh" : ""].filter(Boolean).join(" · ");
+      c.appendChild(row("⇩", r[1] || "(chưa ghi tên khách)", small, chip("Mở qua bot", "c-wait"), function(){ fromTram(r[0]); })); });
+    app.appendChild(c);
+    app.appendChild(h("div", "note", "Phiếu chỉ có ở máy trạm: bấm vào, bot gửi nút mở đúng phiếu đó dưới khung chat.")); }
+  var err = h("div", "err"); err.id = "err"; app.appendChild(err); }
+function openPhieu(pid){
+  var o = dsAll(); if (!o[pid]) return render();
+  if (st && st.pid !== pid) dsPut(st);
+  st = norm(o[pid]); A = {}; var a = null; try { a = JSON.parse(localStorage.getItem(KEY_ANH)); } catch(e){}
+  if (a && a.p === st.pid && a.n) A = a.n;
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){}
+  push({s:"main"}); }
+function newPhieu(){ if (st) dsPut(st); st = blank(); A = {}; save(); push({s:"main"}); }
+function fromTram(pid){
+  if (!tg || !tg.openTelegramLink || !BOT) return fail("Anh mở phiếu từ Menu trong bot BFresh nha.");
+  tg.openTelegramLink("https://t.me/" + BOT + "?start=bf_ksmo_" + pid);
+  setTimeout(function(){ try { tg.close(); } catch(e){} }, 350); }
+function drop(){ ask("Bỏ phiếu " + (filled(st.g.dv) ? st.g.dv : "này") + " khỏi điện thoại? Phần đã Lưu ở hồ sơ dự án vẫn còn.", function(){
+  dsDel(st.pid); var o = dsAll(), ks = Object.keys(o).sort(function(a, b){ return (+o[b].u || 0) - (+o[a].u || 0); });
+  st = ks.length ? norm(o[ks[0]]) : blank(); A = {}; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){}
+  stack = [{s:"list"}]; render(); window.scrollTo(0, 0); }); }
+
+function people(c, key, title){
+  st[key].forEach(function(r, i){ c.appendChild(row("☺", r[0] || "(chưa ghi tên)", r[1] || null, null, function(){
+    multi(title, PEOPLE, r, function(v){ st[key][i] = v; }, function(){ st[key].splice(i, 1); }); })); });
+  if (st[key].length < 6) c.appendChild(row("＋", "Thêm người", null, null, function(){
+    multi(title, PEOPLE, ["", ""], function(v){ st[key].push(v); }); }, "add")); }
+function group(app, title, o, keys){ app.appendChild(sec(title)); var c = card(); keys.forEach(function(k){ c.appendChild(fieldRow(o, k, changed)); }); app.appendChild(c); return c; }
+function vGen(app){
+  app.appendChild(backLink("Phiếu khảo sát"));
+  app.appendChild(hero("Thông tin chung", filled(st.g.dv) ? st.g.dv : "Khách chưa ghi tên"));
+  group(app, "Khách hàng", st.g, ["dv","dc"]);
+  group(app, "Buổi khảo sát", st.g, ["nk","gio","ht","md"]);
+  app.appendChild(sec("Người bên khách")); var c = card(); people(c, "kh", "Người bên khách"); app.appendChild(c);
+  app.appendChild(sec("Người BFresh")); c = card(); people(c, "bf", "Người BFresh"); app.appendChild(c);
+  group(app, "Ghi chú", st.g, ["gc"]); }
+function photoRow(sid, name){
+  var n = nPhotos(sid);
+  return row("📷", "Ảnh " + name, "Bấm rồi gửi ảnh vào chat", n ? chip(n + " ảnh", "c-gen") : null, function(){ photo(sid); }); }
+function vSys(app){
+  var o = st.h;
+  app.appendChild(backLink("Phiếu khảo sát"));
+  app.appendChild(hero("Hệ thống", filled(st.g.dv) ? st.g.dv : "Phiếu khảo sát",
+    [[filled(o.qtk) ? o.qtk : "—", "Q thiết kế m³/ng"], [filled(o.qtt) ? o.qtt : "—", "Q thực tế m³/ng"], [String(nPhotos("ht")), "ảnh"]]));
+  group(app, "Nước thải · công nghệ", o, ["ng","cn","qc","vh"]);
+  group(app, "Lưu lượng", o, ["qtk","qtt","qd","gv"]);
+  group(app, "Vấn đề · yêu cầu", o, ["vd","yc","lm"]);
+  app.appendChild(sec("Ảnh · ghi chú")); var c = card(); c.appendChild(photoRow("ht", "tổng quan hệ thống")); c.appendChild(fieldRow(o, "gc", changed)); app.appendChild(c); }
+function lower(s){ return s.charAt(0).toLowerCase() + s.slice(1); }
+function eqRow(b, i, k){ var on = eqOn(b, k), e = b.e[k] || {};
+  var right = on === false ? chip("Không có", "c-no") : on ? chip("Đã ghi", "c-ok") : null;
+  return row(E[k].i, E[k].l, on ? eqSmall(k, e) : on === false ? null : "Chưa ghi", right, function(){ push({s:"eq", i:i, k:k}); }); }
+function vTank(app, s){
+  var b = st.be[s.i]; if (!b) return pop();
+  var ty = T[b.t], bio = ty.o.indexOf("sv") >= 0;
+  app.appendChild(backLink(filled(st.g.dv) ? st.g.dv : "Phiếu khảo sát"));
+  app.appendChild(hero("Bể " + (s.i + 1) + " · " + ty.l, b.n, [[filled(b.f.tt) ? b.f.tt : "—", "thể tích m³"],
+    bio ? [filled(b.f.sv) ? b.f.sv : "—", "SV30 mL/L"] : [filled(b.f.mn) ? b.f.mn : "—", "màu nước"], [String(nPhotos(b.i)), "ảnh"]]));
+  // ghi nhanh: go hoac doc bang micro ban phim, em tach thanh muc khi lam PA
+  app.appendChild(sec("Ghi nhanh · gõ hoặc đọc"));
+  var q = h("div", "card quick"), ta = h("textarea");
+  ta.value = b.f.gn || ""; ta.maxLength = F.gn.m;
+  ta.placeholder = "Bấm vào đây, gõ hoặc bấm micro trên bàn phím để đọc những gì anh thấy ở bể này: màu nước, mùi, bọt, thiết bị chạy ra sao…";
+  ta.oninput = function(){ b.f.gn = ta.value; save(); };
+  ta.onblur = function(){ b.f.gn = ta.value.trim(); save(); };
+  q.appendChild(ta); q.appendChild(h("small", null, "Em tự tách đoạn này thành từng mục khi làm phương án."));
+  app.appendChild(q);
+  app.appendChild(card()).appendChild(photoRow(b.i, lower(b.n)));
+  // thong so: an, chi mo khi can nhap so lieu
+  var keyO = ty.k || ty.o.slice(0, 3), all = tankEq(b);
+  var keyE = all.filter(function(k){ return (ty.ke || []).indexOf(k) >= 0 || eqOn(b, k) === true; });
+  var restO = ty.o.filter(function(k){ return keyO.indexOf(k) < 0; }), restE = all.filter(function(k){ return keyE.indexOf(k) < 0; });
+  var more = Object.keys(E).filter(function(k){ return all.indexOf(k) < 0; });
+  var nf = ["tt", "kt"].concat(ty.o).filter(function(k){ return filled(b.f[k]); }).length
+         + all.filter(function(k){ return eqOn(b, k) !== null; }).length + (filled(b.f.gcb) ? 1 : 0);
+  var hint = [lower(F.tt.l)].concat(keyO.slice(0, 2).map(function(k){ return lower(F[k].l); })).join(", ") + ", thiết bị…";
+  var c = card();
+  c.appendChild(row(s.more ? "−" : "＋", s.more ? "Thu gọn thông số" : "Thông số chi tiết",
+    s.more ? null : nf ? "Đã ghi " + nf + " mục · bấm để xem, sửa" : "Khi cần nhập số liệu: " + hint, null,
+    function(){ s.more = !s.more; render(); }, "add"));
+  app.appendChild(c);
+  if (!s.more) return;
+  app.appendChild(sec("Thông số chính")); c = card();
+  c.appendChild(fieldRow(b.f, "tt", changed));
+  keyO.forEach(function(k){ c.appendChild(fieldRow(b.f, k, changed)); });
+  keyE.forEach(function(k){ c.appendChild(eqRow(b, s.i, k)); });
+  app.appendChild(c);
+  app.appendChild(sec("Bể")); c = card();
+  c.appendChild(row(F.n.i, F.n.l, null, val(b.n), function(){ edit(F.n, b.n, function(x){ b.n = String(x).trim() || ty.l; changed(); }); }));
+  c.appendChild(fieldRow(b.f, "kt", changed)); app.appendChild(c);
+  if (restO.length) group(app, "Quan sát thêm", b.f, restO);
+  app.appendChild(sec("Thiết bị khác")); c = card();
+  restE.forEach(function(k){ c.appendChild(eqRow(b, s.i, k)); });
+  if (more.length) c.appendChild(row("＋", "Thêm thiết bị khác", null, null, function(){
+    var names = more.map(function(x){ return E[x].l; });
+    pick("Thêm thiết bị", names, null, function(v){ var k = more[names.indexOf(v)];
+      if (k) { b.x.push(k); save(); push({s:"eq", i:s.i, k:k}); }
+      else if (v) { b.f.gcb = (b.f.gcb ? b.f.gcb + "\n" : "") + v; changed(); } }, "Thiết bị không có trong danh sách thì chọn Khác, em ghi vào ghi chú bể."); }, "add"));
+  app.appendChild(c);
+  app.appendChild(sec("Ghi chú · sắp xếp")); c = card();
+  c.appendChild(fieldRow(b.f, "gcb", changed));
+  if (s.i > 0) c.appendChild(row("↑", "Đưa bể này lên trước", "Theo đúng đường nước chảy", null, function(){
+    st.be.splice(s.i - 1, 0, st.be.splice(s.i, 1)[0]); s.i--; changed(); }));
+  c.appendChild(row("✕", "Xoá bể này", null, null, function(){ ask("Xoá " + b.n + " khỏi phiếu?", function(){ st.be.splice(s.i, 1); save(); pop(); }); }, "del"));
+  app.appendChild(c); }
+function eqSmall(k, e){ var p = [];
+  E[k].f.forEach(function(f){ if (p.length < 3 && filled(e[f]) && f !== "tt2") p.push(fmt(F[f], e[f])); });
+  if (filled(e.tt2)) p.push(e.tt2); return p.join(" · ") || "Có"; }
+function vEq(app, s){
+  var b = st.be[s.i]; if (!b) return pop();
+  var k = s.k, def = E[k]; b.e[k] = b.e[k] || {}; var e = b.e[k], on = eqOn(b, k);
+  app.appendChild(backLink(b.n));
+  var stats = null;
+  if (k === "thb") { var r = recycle(e); stats = [[r ? String(r.m3) : "—", "m³/ngày"], [r && r.pct != null ? r.pct + "%" : "—", "so với Q thực tế"]]; }
+  app.appendChild(hero("Thiết bị · " + b.n, def.l, stats));
+  if (k === "thb") app.appendChild(h("div", "note", "Em tự tính từ lưu lượng, số bơm và giờ chạy; chỉ để anh xem nội bộ, không đưa vào biên bản."));
+  app.appendChild(sec("Có hay không")); var c = card();
+  var r0 = row(def.i, "Có " + lower(def.l) + " ở bể này", on === false ? "Đã ghi: không có" : on === null ? "Bấm để ghi có / không" : null,
+    h("span", "sw" + (on ? " on" : "")), null);
+  r0.className += " tap"; r0.onclick = function(){ e.on = on === true ? 0 : 1; changed(); }; c.appendChild(r0); app.appendChild(c);
+  if (on === false) return;
+  app.appendChild(sec("Thông số")); c = card();
+  def.f.forEach(function(f){ c.appendChild(fieldRow(e, f, function(){ if (filled(e[f])) e.on = 1; changed(); })); }); app.appendChild(c);
+  group(app, "Ghi chú", e, ["gc"]); }
+function vChem(app){
+  app.appendChild(backLink("Phiếu khảo sát"));
+  app.appendChild(hero("Cuối phiếu", "Hóa chất · vi sinh đã dùng"));
+  app.appendChild(sec("Đã dùng trước đây / đang dùng")); var c = card();
+  st.hc.forEach(function(r, i){ c.appendChild(row("⚗", r[0] || "(chưa ghi tên)", [r[1], r[2]].filter(Boolean).join(" · ") || null, null, function(){
+    multi("Hóa chất · vi sinh", CHEM, r, function(v){ st.hc[i] = v; }, function(){ st.hc.splice(i, 1); }); })); });
+  if (st.hc.length < 10) c.appendChild(row("＋", "Thêm sản phẩm", null, null, function(){ multi("Hóa chất · vi sinh", CHEM, ["", "", ""], function(v){ st.hc.push(v); }); }, "add"));
+  app.appendChild(c);
+  group(app, "Ghi chú", st.g, ["hcg"]); }
+
+// ---- o nhap ----
+function closeSheet(){ if (ov) { ov.remove(); ov = null; } }
+function openSheet(title, hint){
+  closeSheet(); ov = h("div", "ov"); var sh = h("div", "sheet");
+  var x = h("span", "x", "×"); x.onclick = closeSheet; sh.appendChild(x);
+  sh.appendChild(h("h3", null, title)); if (hint) sh.appendChild(h("p", null, hint));
+  ov.onclick = function(ev){ if (ev.target === ov) closeSheet(); };
+  ov.appendChild(sh); document.body.appendChild(ov); return sh; }
+function inputBox(sh, v, def, area){
+  var box = h("div", "box"), inp = h(area ? "textarea" : "input");
+  inp.value = v || ""; inp.maxLength = def.m || 60; box.appendChild(inp);
+  var u = def.u ? h("span", null, def.u) : null; if (u) box.appendChild(u);
+  sh.appendChild(box); return {inp:inp, u:u}; }
+function edit(def, v, set){
+  if (def.t === "s") return pick(def.l, def.o, v, set, def.d);
+  var sh = openSheet(def.l, def.d || (def.t === "n" ? "Không biết thì để trống." : null));
+  var ib = inputBox(sh, v, def, def.t === "a"), inp = ib.inp;
+  if (def.t === "n") {
+    var text = filled(v) && !isNum(v), m = h("div", "mode"), lk = h("span", "link");
+    var mode = function(){ inp.inputMode = text ? "text" : "decimal"; inp.maxLength = text ? 80 : 20; if (ib.u) ib.u.style.display = text ? "none" : "";
+      lk.textContent = text ? "Ghi bằng số" : "Ghi bằng chữ, theo cách của anh"; };
+    lk.onclick = function(){ text = !text; mode(); inp.focus(); }; m.appendChild(lk); sh.appendChild(m); mode();
+  }
+  function ok(){ set(inp.value.trim()); closeSheet(); }
+  if (def.t !== "a") inp.onkeydown = function(ev){ if (ev.key === "Enter") ok(); };
+  var b = h("button", "foot", "Xong"); b.onclick = ok; sh.appendChild(b);
+  setTimeout(function(){ inp.focus(); }, 60); }
+function pick(title, opts, v, set, hint){
+  var sh = openSheet(title, hint), list = h("div", "opt"), other = filled(v) && opts.indexOf(v) < 0;
+  opts.forEach(function(o){ var d = h("div", o === v ? "on" : null, o); d.onclick = function(){ closeSheet(); set(o); }; list.appendChild(d); });
+  var od = h("div", other ? "on" : null, other ? "Khác: " + v : "Khác (tự ghi)…"); list.appendChild(od);
+  if (filled(v)) { var c = h("div", "clr", "Để trống"); c.onclick = function(){ closeSheet(); set(""); }; list.appendChild(c); }
+  sh.appendChild(list);
+  od.onclick = function(){ list.style.display = "none"; var ib = inputBox(sh, other ? v : "", {m:120});
+    var b = h("button", "foot", "Xong"); b.onclick = function(){ var x = ib.inp.value.trim(); closeSheet(); set(x); }; sh.appendChild(b);
+    ib.inp.onkeydown = function(ev){ if (ev.key === "Enter") b.onclick(); }; ib.inp.focus(); }; }
+function multi(title, cols, r, set, del){
+  var sh = openSheet(title), ins = cols.map(function(c, i){ sh.appendChild(h("div", "lab", c.l)); return inputBox(sh, r[i], c).inp; });
+  var bt = h("div", "btns");
+  if (del) { var x = h("button", "foot s", "Xoá"); x.onclick = function(){ del(); closeSheet(); changed(); }; bt.appendChild(x); }
+  var ok = h("button", "foot", "Xong"); ok.onclick = function(){ var v = ins.map(function(i){ return i.value.trim(); });
+    if (v.join("")) set(v); else if (del) del(); closeSheet(); changed(); }; bt.appendChild(ok);
+  sh.appendChild(bt); setTimeout(function(){ ins[0].focus(); }, 60); }
+function ask(msg, yes){ if (tg && tg.showConfirm) tg.showConfirm(msg, function(ok){ if (ok) yes(); }); else if (window.confirm(msg)) yes(); }
+function addTank(){
+  var keys = Object.keys(T), names = keys.map(function(k){ return T[k].l; });
+  pick("Thêm bể", names, null, function(v){
+    if (!filled(v)) return;
+    var k = keys[names.indexOf(v)] || "khac", name = v;
+    var same = st.be.filter(function(b){ return b.n === name || b.n.indexOf(name + " ") === 0; }).length;
+    st.be.push({i:rid().slice(0, 5), t:k, n:same ? name + " " + (same + 1) : name, f:{}, e:{}, x:[]});
+    save(); push({s:"tank", i:st.be.length - 1}); }, "Theo thứ tự nước chảy. Bể không có trong danh sách thì chọn Khác và ghi tên."); }
+
+
+// ---- gui ve bot ----
+function clean(v){
+  if (Array.isArray(v)) { var a = v.map(clean).filter(function(x){ return x !== undefined; }); return a.length ? a : undefined; }
+  if (v && typeof v === "object") { var o = {}, n = 0; for (var k in v) { var x = clean(v[k]); if (x !== undefined) { o[k] = x; n++; } } return n ? o : undefined; }
+  if (typeof v === "string") { v = v.trim(); return v ? v : undefined; }
+  return v; }
+function collect(){
+  var d = clean(JSON.parse(JSON.stringify(st))) || {};
+  d.k = "ks"; d.pid = st.pid; d.u = st.u; d.bb = st.bb;
+  if (st.be.length) d.be = st.be.map(function(b){ var x = clean(JSON.parse(JSON.stringify(b))) || {}; x.i = b.i; x.t = b.t; x.n = b.n; return x; });
+  return d; }
+function fail(msg){ var e = $("err");
+  if (e) { e.textContent = msg; e.style.display = "block"; e.scrollIntoView({block:"center"}); }
+  else if (tg && tg.showAlert) tg.showAlert(msg); else window.alert(msg);
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error"); }
+function b64(bytes){ var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function unb64(s){ s = s.replace(/-/g,"+").replace(/_/g,"/"); while (s.length % 4) s += "="; var bin = atob(s), u = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+function pack(data, cb){ // qua 4096 byte: nen deflate (bot giai nen)
+  var raw = new TextEncoder().encode(data);
+  if (raw.length <= 4096) return cb(data);
+  if (typeof CompressionStream === "undefined") return cb(null);
+  var cs = new CompressionStream("deflate-raw"), w = cs.writable.getWriter(); w.write(raw); w.close();
+  new Response(cs.readable).arrayBuffer().then(function(buf){ var z = '{"k":"ks","z":"' + b64(new Uint8Array(buf)) + '"}';
+    cb(z.length <= 4096 ? z : null); }, function(){ cb(null); }); }
+function send(d, busy){
+  if (!tg || !tg.sendData || (MENU && !BOT)) return fail("Anh mở phiếu này từ nút trong bot BFresh nha.");
+  save(); if (busy) busy();
+  pack(JSON.stringify(d), function(data){
+    if (!data) { render(); return fail("Phiếu dài quá, anh bớt chữ ở các ô ghi chú."); }
+    if (MENU) { // giu phieu tren may, bot dat nut "Gui phieu" duoi khung chat; bam la man hinh tu gui
+      try { localStorage.setItem(PEND, JSON.stringify({k:"ks", d:data, at:Date.now()})); } catch(e){ render(); return fail("Điện thoại không cho lưu tạm, anh mở phiếu bằng nút dưới khung chat."); }
+      setTimeout(function(){ tg.openTelegramLink("https://t.me/" + BOT + "?start=bf_ksgui");
+        setTimeout(function(){ try { tg.close(); } catch(e){} }, 350); }, 150);
+      return; }
+    setTimeout(function(){ tg.sendData(data); }, 150); }); }
+function rescuePend(){ // phieu da bam Luu tu Menu nhung chua bam Gui phieu: giu lai trong danh sach
+  var p = null; try { p = JSON.parse(localStorage.getItem(PEND)); } catch(e){}
+  if (!p || p.k !== "ks" || typeof p.d !== "string") return;
+  function keep(txt){ try { var d = JSON.parse(txt); if (!d || d.k !== "ks" || !d.pid) return;
+      var o = dsAll(); if (o[d.pid] && (+o[d.pid].u || 0) >= (+d.u || 0)) return;
+      dsPut(norm(d)); if (stack[stack.length - 1].s === "list") render(); } catch(e){} }
+  var z = null; try { z = JSON.parse(p.d); } catch(e){ return; }
+  if (z && z.z && typeof DecompressionStream !== "undefined") {
+    try { var ds = new DecompressionStream("deflate-raw"), wr = ds.writable.getWriter(); wr.write(unb64(z.z)); wr.close();
+      new Response(ds.readable).text().then(keep, function(){}); } catch(e){}
+  } else keep(p.d); }
+function sendPending(){ // mo bang nut "Gui phieu": gui phieu dang cho (ghi tu Menu)
+  var p = null; try { p = JSON.parse(localStorage.getItem(PEND)); } catch(e){}
+  if (!p || p.k !== "ks" || typeof p.d !== "string" || Date.now() - (+p.at || 0) > 864e5) return false;
+  try { localStorage.removeItem(PEND); } catch(e){}
+  var app = $("app"); app.innerHTML = ""; app.appendChild(hero("Phiếu khảo sát", "Đang gửi phiếu về bot…"));
+  setTimeout(function(){ tg.sendData(p.d); }, 300); return true; }
+function submit(){
+  if (!filled(st.g.dv)) return fail("Anh ghi tên đơn vị trong Thông tin chung.");
+  if (!filled(st.g.nk)) return fail("Anh ghi ngày khảo sát trong Thông tin chung.");
+  if (st.bb && !st.kh.length && !st.bf.length) return fail("Biên bản cần ít nhất một người làm việc.");
+  send(collect(), function(){ var g = $("go"); g.disabled = true; g.textContent = "Đang gửi…"; }); }
+function nameArg(sid){ // ten muc kem link start de bot bao dung "Anh Ho CT" (link toi da 64 ky tu)
+  var n = sid === "ht" ? "Tổng quan hệ thống" : ((st.be.filter(function(b){ return b.i === sid; })[0] || {}).n || "");
+  var room = 64 - ("bf_ksanh_" + st.pid + "_" + sid + "_").length, out = "";
+  for (var i = 1; i <= n.length; i++) { var e = b64(new TextEncoder().encode(n.slice(0, i))); if (e.length > room) break; out = e; }
+  return out ? "_" + out : ""; }
+function photo(sid){
+  if (MENU) { // mo tu Menu: link start bao bot muc can anh, anh gui anh thang vao chat
+    if (!tg || !tg.openTelegramLink || !BOT) return fail("Anh mở phiếu này từ nút trong bot BFresh nha.");
+    save(); tg.openTelegramLink("https://t.me/" + BOT + "?start=bf_ksanh_" + st.pid + "_" + sid + nameArg(sid));
+    return setTimeout(function(){ try { tg.close(); } catch(e){} }, 350); }
+  var d = collect(); d.a = sid; send(d); }
+
+// ---- mo phieu: ban nhap bot gui (#z=, nen) hoac ban tren may, lay ban moi hon ----
+function begin(hd){
+  var ls = null; try { ls = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+  if (ls && hd && ls.pid !== hd.pid) dsPut(norm(ls));  // phieu khac tren may: giu trong danh sach
+  st = norm(ls && (!hd || (!OPEN || ls.pid === hd.pid) && (+ls.u || 0) > (+hd.u || 0)) ? ls : hd);
+  if (hd && OPEN) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} dsPut(st); }
+  if (ls) dsPut(norm(ls)); dsPut(st);  // phieu dang ghi do (ke ca tu ban cu) luon co trong danh sach
+  if (!GUI) rescuePend();
+  if (MENU && !GUI) stack = [{s:"list"}];  // mo tu Menu: vao danh sach phieu dang lam
+  if (MENU && GO_P) { // nut "Mo lai phieu" duoi tin anh: ve dung phieu + muc dang ghi
+    var o = dsAll(); if (o[GO_P]) { st = norm(o[GO_P]); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){}
+      stack = [{s:"list"}, {s:"main"}]; var ti = -1; st.be.forEach(function(b, i){ if (b.i === GO_S) ti = i; });
+      if (ti >= 0) stack.push({s:"tank", i:ti}); else if (GO_S === "ht") stack.push({s:"sys"}); } }
+  if (GUI && tg && tg.sendData && sendPending()) return;
+  var m = location.hash.match(/[#&]a=([^&]+)/), a = null;
+  if (m) { try { a = JSON.parse(new TextDecoder().decode(unb64(m[1]))); localStorage.setItem(KEY_ANH, JSON.stringify(a)); } catch(e){} }
+  else { try { a = JSON.parse(localStorage.getItem(KEY_ANH)); } catch(e){} }  // mo tu Menu: so anh lan mo truoc
+  if (a && a.p === st.pid && a.n) A = a.n;
+  render();
+  if (GUI) fail("Em không thấy phiếu nào đang chờ gửi trên máy này. Anh bấm Lưu phiếu ở dưới để gửi."); }
+if (tg) { tg.ready(); tg.expand(); if (tg.BackButton) tg.BackButton.onClick(pop); }
+var mz = location.hash.match(/[#&]z=([^&]+)/);
+if (mz && typeof DecompressionStream !== "undefined") {
+  try {
+    var ds = new DecompressionStream("deflate-raw"), wr = ds.writable.getWriter(); wr.write(unb64(mz[1])); wr.close();
+    new Response(ds.readable).text().then(function(s){ begin(JSON.parse(s)); }, function(){ begin(null); });
+  } catch(e){ begin(null); }
+} else begin(null);
+})();
+</script>
+</body></html>
